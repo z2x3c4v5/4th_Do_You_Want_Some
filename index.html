@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do you want some ___? 음식 영어 놀이</title>
+<style>
+  :root {
+    --bg: #fff8ec;
+    --ink: #3a2e2a;
+    --soft: #8a7a70;
+    --card: #ffffff;
+    --accent: #ff7a59;
+    --accent2: #4fb3ff;
+    --good: #2fbf71;
+    --no: #ff6b8a;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Jua", "BM JUA", "Nanum Square Round", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .en { font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", system-ui, sans-serif; }
+  header { text-align: center; padding: 18px 12px 6px; }
+  header h1 { margin: 0; font-size: clamp(26px, 5vw, 42px); letter-spacing: 1px; }
+  header h1 .rainbow span { display: inline-block; }
+  header p { margin: 6px 0 0; color: var(--soft); font-size: 17px; }
+
+  nav {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    padding: 14px 10px; position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 248, 236, .95); backdrop-filter: blur(6px);
+  }
+  nav button {
+    border: 3px solid #eadccc; background: #fff; color: var(--ink);
+    border-radius: 999px; padding: 10px 18px; font-size: 18px; font-family: inherit;
+    cursor: pointer; transition: transform .15s;
+  }
+  nav button:hover { transform: translateY(-2px); }
+  nav button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav button .num {
+    display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: #ffe2d6; color: var(--accent); margin-right: 6px; font-size: 15px;
+  }
+  nav button.active .num { background: #fff; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 16px 60px; }
+  section { display: none; animation: pop .3s ease; }
+  section.show { display: block; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .guide {
+    background: #fff; border-radius: var(--radius); padding: 14px 20px; margin: 6px 0 18px;
+    border: 3px dashed #ffd2bf; font-size: 19px; line-height: 1.55;
+  }
+  .guide b { color: var(--accent); }
+
+  /* ---------- 음식 카드 ---------- */
+  .filter { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .filter button {
+    font-family: inherit; font-size: 17px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 3px solid #eadccc; background: #fff; color: var(--ink);
+  }
+  .filter button.on { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .fcard {
+    position: relative; background: var(--card); border-radius: var(--radius);
+    border: 4px solid transparent; box-shadow: 0 4px 0 #eadccc;
+    padding: 10px; text-align: center; transition: transform .15s, border-color .15s; user-select: none;
+  }
+  .fcard:hover { transform: translateY(-3px) rotate(-1deg); }
+  .photo {
+    position: relative; height: 120px; border-radius: 16px; overflow: hidden; cursor: pointer;
+    background: #fff3e2; display: grid; place-items: center; font-size: 56px;
+    border: 2px solid rgba(0,0,0,.06);
+  }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+  .photo img.ok { opacity: 1; }
+  .photo .swap {
+    position: absolute; right: 4px; bottom: 4px; z-index: 2; border: none; border-radius: 10px;
+    background: rgba(255,255,255,.85); font-size: 13px; padding: 2px 6px; cursor: pointer; font-family: inherit;
+  }
+  .badge {
+    position: absolute; left: 6px; top: 6px; z-index: 2; background: #2f6fe0; color: #fff;
+    font-size: 12px; padding: 2px 7px; border-radius: 999px;
+  }
+  .fcard .ko { color: var(--soft); font-size: 16px; }
+  .sayword {
+    display: inline-block; border: none; background: #f3ecff; color: var(--ink); border-radius: 12px;
+    padding: 4px 10px; cursor: pointer; font-size: 22px; margin-top: 8px; font-weight: bold;
+  }
+  .sayword:hover { background: #e6dcff; }
+  .sayable { cursor: pointer; }
+  .bounce { animation: bounce .35s; }
+  @keyframes bounce { 40% { transform: scale(1.15); } }
+  .pickbtn {
+    display: block; width: 100%; margin-top: 8px; padding: 9px 6px; border-radius: 14px; font-family: inherit;
+    font-size: 17px; cursor: pointer; border: 3px solid #ffd2bf; background: #fff; color: var(--accent);
+  }
+  .pickbtn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fcard .check {
+    position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%; z-index: 3;
+    background: var(--good); color: #fff; display: none; place-items: center; font-size: 20px; box-shadow: 0 3px 0 #1f8f53;
+  }
+  .fcard.done .check { display: grid; }
+  .fcard.picked { border-color: var(--accent); }
+  .fcard.picked .check { display: grid; background: var(--accent); box-shadow: 0 3px 0 #c9553a; }
+
+  .picker {
+    position: sticky; top: 70px; z-index: 5; background: #fff; border-radius: var(--radius);
+    padding: 12px; margin-bottom: 16px; box-shadow: 0 4px 0 #eadccc; text-align: center;
+  }
+  .picker-title { font-size: 19px; }
+  .tray { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 6px; margin-top: 6px; }
+  .slot {
+    width: 84px; height: 84px; border-radius: 18px; border: 3px dashed #d9c9b8; overflow: hidden; position: relative;
+    display: grid; place-items: center; font-size: 22px; color: var(--soft); text-align: center; background: #fffaf3;
+  }
+  .slot.filled { border: 3px solid var(--accent); cursor: pointer; font-size: 34px; }
+  .slot.filled img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .slot .lbl {
+    position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); color: #fff;
+    font-size: 13px; padding: 2px 0; z-index: 2;
+  }
+  #goTalk.ready { animation: bounce 1s infinite; }
+  @media (max-width: 600px) { .picker { position: static; } .slot { width: 60px; height: 60px; } .grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .progress { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 18px; }
+  .bar { flex: 1; height: 18px; background: #f1e5d8; border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #ff7a59, #ffc93c, #2fbf71, #4fb3ff, #a66cff); transition: width .4s; }
+
+  /* ---------- 말하기 ---------- */
+  .stage { background: #fff; border-radius: 28px; padding: 22px; box-shadow: 0 6px 0 #eadccc; text-align: center; }
+  .bigphoto {
+    position: relative; width: min(340px, 80vw); height: min(240px, 56vw); margin: 0 auto 16px; border-radius: 28px;
+    overflow: hidden; display: grid; place-items: center; font-size: 96px; background: #fff3e2; cursor: pointer;
+    border: 3px solid rgba(0,0,0,.06);
+  }
+  .bigphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+  .bigphoto img.ok { opacity: 1; }
+  .talk { display: flex; flex-direction: column; gap: 14px; max-width: 680px; margin: 0 auto; }
+  .bubble {
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    padding: 14px 18px; border-radius: 22px; font-size: clamp(22px, 3.6vw, 30px); position: relative;
+  }
+  .bubble .who { font-size: 40px; flex-shrink: 0; }
+  .bubble .txt { flex: 1; }
+  .bubble.q { background: #e6f4ff; }
+  .bubble.a { background: #fff0e0; flex-direction: row-reverse; text-align: right; }
+  .bubble.a.no { background: #ffe6ee; }
+  .chipword {
+    display: inline-block; padding: 0 12px; border-radius: 12px; background: #ffe08a; border: 2px solid rgba(0,0,0,.1);
+    font-weight: bold;
+  }
+  .blank { display: inline-block; min-width: 110px; border-bottom: 4px solid var(--ink); text-align: center; }
+  .ko-line { font-size: 16px; color: var(--soft); margin-top: 2px; }
+
+  .btn {
+    border: none; border-radius: 18px; padding: 12px 20px; font-size: 20px; font-family: inherit;
+    cursor: pointer; color: #fff; background: var(--accent2); box-shadow: 0 4px 0 #2f86c9; transition: transform .1s;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2f86c9; }
+  .btn.orange { background: var(--accent); box-shadow: 0 4px 0 #c9553a; }
+  .btn.green { background: var(--good); box-shadow: 0 4px 0 #1f8f53; }
+  .btn.pink { background: var(--no); box-shadow: 0 4px 0 #c94a66; }
+  .btn.purple { background: #9b6cff; box-shadow: 0 4px 0 #7247d1; }
+  .btn.gray { background: #b8aca2; box-shadow: 0 4px 0 #8f847b; }
+  .btn.small { padding: 8px 14px; font-size: 17px; border-radius: 14px; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.sel { outline: 4px solid var(--ink); outline-offset: 2px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+  .tabs-mini { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs-mini button {
+    width: 66px; height: 66px; border-radius: 50%; cursor: pointer; font-size: 28px; padding: 0;
+    border: 4px solid #fff; box-shadow: 0 0 0 3px #eadccc; position: relative; background: #fff3e2; overflow: visible;
+  }
+  .tabs-mini button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .slot img, .tabs-mini button img { opacity: 0; transition: opacity .4s; }
+  .slot img.ok, .tabs-mini button img.ok { opacity: 1; }
+  .tabs-mini button.cur { box-shadow: 0 0 0 4px var(--accent); transform: scale(1.1); }
+  .tabs-mini button .star { position: absolute; bottom: -12px; right: -12px; font-size: 16px; white-space: nowrap; }
+
+  .heard { font-size: 18px; color: var(--soft); min-height: 26px; margin-top: 6px; }
+  .stars-total { font-size: 22px; text-align: center; margin-bottom: 10px; }
+  .empty { text-align: center; padding: 40px 10px; font-size: 22px; }
+  .mode-note { font-size: 16px; color: var(--soft); margin-top: 6px; }
+
+  .celebrate { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.35); z-index: 50; }
+  .celebrate.show { display: grid; }
+  .celebrate .box { background: #fff; border-radius: 30px; padding: 30px 40px; text-align: center; font-size: 26px; animation: pop .3s ease; max-width: 90vw; }
+  .celebrate .box .big { font-size: 70px; }
+  .confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 12px 22px; border-radius: 999px; font-size: 18px; opacity: 0; transition: opacity .3s; z-index: 70;
+    pointer-events: none; max-width: 92vw; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  footer { text-align: center; color: var(--soft); font-size: 14px; padding: 20px; line-height: 1.7; }
+  footer button { font-family: inherit; font-size: 13px; border: 1px solid #d9c9b8; background: #fff; border-radius: 10px; padding: 3px 10px; cursor: pointer; color: var(--soft); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="rainbow en" id="title">Do you want some ___?</span> 🍕</h1>
+  <p>맛있는 음식 20가지를 보고 듣고, 친구에게 영어로 권해 봐요!</p>
+</header>
+
+<nav>
+  <button data-go="learn" class="active"><span class="num">1</span>음식 보고 듣고 고르기</button>
+  <button data-go="talk"><span class="num">2</span>Do you want some ~? 말하기</button>
+</nav>
+
+<main>
+  <!-- 1. 음식 보고 듣고 고르기 -->
+  <section id="learn" class="show">
+    <div class="guide">
+      👆 <b>음식 사진</b>을 누르면: <span class="en">Pizza. Do you want some pizza?</span> 를 읽어 줘요.<br>
+      🔊 <b>음식 단어</b>를 누르면: 단어만 읽어 줘요. (<span class="en">pizza</span>)<br>
+      💖 <b>먹고 싶어요!</b> 버튼으로 친구에게 권하고 싶은 음식 <b>5가지</b>를 골라요.
+      다 고르면 <span class="en"><b>Do you want some ___?</b></span> 말하기로 넘어가요!<br>
+      📘 표시는 교과서에서 배운 단어예요.
+    </div>
+    <div class="picker">
+      <div class="picker-title">💖 내가 고른 음식 <b id="pickCount">0 / 5</b></div>
+      <div class="tray" id="tray"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn gray small" onclick="clearPicks()">🔄 다시 고르기</button>
+        <button class="btn green" id="goTalk" onclick="startTalk()" disabled>Do you want some ~? 말하기 ▶</button>
+      </div>
+    </div>
+    <div class="progress">
+      <span>🎧 들어 본 음식</span>
+      <div class="bar"><div id="learnBar"></div></div>
+      <span id="learnCount">0 / 20</span>
+    </div>
+    <div class="filter" id="filter">
+      <button data-f="all" class="on">전체 20개</button>
+      <button data-f="book">📘 교과서 단어</button>
+      <button data-f="new">✨ 새로운 단어</button>
+    </div>
+    <div class="grid" id="learnGrid"></div>
+  </section>
+
+  <!-- 2. Do you want some ~? 말하기 -->
+  <section id="talk">
+    <div id="talkEmpty" class="stage empty">
+      🙈 아직 고른 음식이 없어요!<br><br>
+      <button class="btn orange" onclick="go('learn')">음식 고르러 가기</button>
+    </div>
+    <div id="talkBody" style="display:none;">
+      <div class="guide">
+        🧑 내가 친구에게 물어봐요: <span class="en"><b>Do you want some ___?</b></span><br>
+        🙋 친구는 대답해요: <span class="en"><b>Yes, please.</b></span> 🙆 또는 <span class="en"><b>No, thanks.</b></span> 🙅<br>
+        ⭐ 음식마다 <b>질문 말하기 ⭐</b> + <b>대답 말하기 ⭐</b> = 별 2개를 모아요!
+      </div>
+      <div class="stars-total">내가 모은 별: <span id="starTotal"></span></div>
+      <div class="tabs-mini" id="talkTabs"></div>
+      <div class="stage">
+        <div class="bigphoto sayable" id="tPhoto" title="눌러서 듣기"></div>
+        <div class="talk">
+          <div class="bubble q">
+            <span class="who">🧑</span>
+            <div class="txt">
+              <div class="en" id="tQuestion"></div>
+              <div class="ko-line" id="tQuestionKo"></div>
+            </div>
+            <button class="btn small" onclick="speakQuestion()" title="질문 듣기">🔊</button>
+          </div>
+          <div class="bubble a" id="tAnswerBubble">
+            <span class="who" id="tAnswerWho">🙋</span>
+            <div class="txt">
+              <div class="en" id="tAnswer"></div>
+              <div class="ko-line" id="tAnswerKo"></div>
+            </div>
+            <button class="btn small orange" onclick="speakAnswer()" title="대답 듣기">🔊</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn green" id="yesBtn" onclick="chooseAnswer('yes')">🙆 <span class="en">Yes, please.</span></button>
+          <button class="btn pink" id="noBtn" onclick="chooseAnswer('no')">🙅 <span class="en">No, thanks.</span></button>
+        </div>
+        <div class="row">
+          <button class="btn" id="micAsk" onclick="listen('ask')">🎤 질문 말해 보기</button>
+          <button class="btn orange" id="micAns" onclick="listen('ans')">🎤 대답 말해 보기</button>
+        </div>
+        <div class="heard" id="heard"></div>
+
+        <div class="row" style="margin-top:20px;">
+          <button class="btn gray" onclick="moveTalk(-1)">◀ 이전 음식</button>
+          <button class="btn purple" id="autoBtn" onclick="toggleAuto()">▶ 자동 연습</button>
+          <button class="btn" onclick="moveTalk(1)">다음 음식 ▶</button>
+        </div>
+        <div class="mode-note">▶ 자동 연습: 질문을 듣고 → 잠깐 동안 내가 대답해요 → 대답을 들어 봐요. 고른 음식 5개를 차례로 연습해요.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="celebrate" id="celebrate" onclick="this.classList.remove('show')">
+  <div class="box">
+    <div class="big">🏆</div>
+    <div id="celebrateText">참 잘했어요!</div>
+    <div class="en" style="font-size:22px;color:var(--soft);margin-top:8px;">Great job!</div>
+    <div class="row"><button class="btn orange">닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<footer>
+  🔊 소리가 안 나오면 스피커 볼륨을 확인해 주세요 · 🎤 말하기 인식은 크롬(Chrome) 브라우저에서 잘 돼요<br>
+  📷 음식 사진은 위키백과(Wikipedia)에서 불러와요. 사진 오른쪽 아래 🔁 를 누르면 다른 사진으로 바꿀 수 있어요.
+  <button onclick="resetPhotos()">사진 처음으로</button>
+</footer>
+
+<script>
+/* ================= 음식 20가지 =================
+   book: 교과서에서 배운 단어
+   wiki: 사진을 가져올 영어 위키백과 문서 (앞에서부터 차례로 시도)
+   kowiki: 영어 위키백과에서 못 찾으면 한국어 위키백과 문서
+   drink: 마실 것이면 true (한글 뜻 "마실래?")                      */
+const FOODS = [
+  { en: "milk",          ko: "우유",       emoji: "🥛", book: true, drink: true, wiki: ["Milk", "Glass_of_milk"], kowiki: "우유" },
+  { en: "snack",         ko: "과자",       emoji: "🍿", book: true, wiki: ["Potato_chip", "Snack"],              kowiki: "과자" },
+  { en: "beef",          ko: "소고기",     emoji: "🥩", book: true, wiki: ["Beef", "Steak"],                     kowiki: "소고기" },
+  { en: "hamburger",     ko: "햄버거",     emoji: "🍔", book: true, wiki: ["Hamburger"],                         kowiki: "햄버거" },
+  { en: "spaghetti",     ko: "스파게티",   emoji: "🍝", book: true, wiki: ["Spaghetti"],                         kowiki: "스파게티" },
+  { en: "pizza",         ko: "피자",       emoji: "🍕", book: true, wiki: ["Pizza"],                             kowiki: "피자" },
+  { en: "chicken",       ko: "치킨",       emoji: "🍗", book: true, wiki: ["Fried_chicken", "Korean_fried_chicken"], kowiki: "프라이드 치킨" },
+  { en: "cake",          ko: "케이크",     emoji: "🍰", wiki: ["Cake", "Birthday_cake"],              kowiki: "케이크" },
+  { en: "cookies",       ko: "쿠키",       emoji: "🍪", wiki: ["Chocolate_chip_cookie", "Cookie"],    kowiki: "쿠키" },
+  { en: "ice cream",     ko: "아이스크림", emoji: "🍨", wiki: ["Ice_cream"],                          kowiki: "아이스크림" },
+  { en: "juice",         ko: "주스",       emoji: "🧃", drink: true, wiki: ["Orange_juice", "Juice"], kowiki: "주스" },
+  { en: "bread",         ko: "빵",         emoji: "🍞", wiki: ["Bread"],                              kowiki: "빵" },
+  { en: "popcorn",       ko: "팝콘",       emoji: "🍿", wiki: ["Popcorn"],                            kowiki: "팝콘" },
+  { en: "French fries",  ko: "감자튀김",   emoji: "🍟", wiki: ["French_fries"],                       kowiki: "감자튀김" },
+  { en: "donuts",        ko: "도넛",       emoji: "🍩", wiki: ["Doughnut"],                           kowiki: "도넛" },
+  { en: "kimbap",        ko: "김밥",       emoji: "🍙", wiki: ["Gimbap"],                             kowiki: "김밥" },
+  { en: "tteokbokki",    ko: "떡볶이",     emoji: "🌶️", wiki: ["Tteok-bokki"],                        kowiki: "떡볶이" },
+  { en: "grapes",        ko: "포도",       emoji: "🍇", wiki: ["Grape"],                              kowiki: "포도" },
+  { en: "strawberries",  ko: "딸기",       emoji: "🍓", wiki: ["Strawberry"],                         kowiki: "딸기" },
+  { en: "chocolate",     ko: "초콜릿",     emoji: "🍫", wiki: ["Chocolate"],                          kowiki: "초콜릿" },
+];
+const MAX_PICK = 5;
+/* 음성 인식에서 받아 줄 다른 표기 */
+const ALIAS = {
+  "snack": ["snack", "snacks"],
+  "hamburger": ["hamburger", "hamburgers", "burger"],
+  "chicken": ["chicken", "kitchen"],
+  "cookies": ["cookie", "cookies"],
+  "ice cream": ["ice cream", "icecream", "ice-cream"],
+  "French fries": ["french fries", "fries", "french fry"],
+  "donuts": ["donut", "donuts", "doughnut", "doughnuts"],
+  "kimbap": ["kimbap", "gimbap", "kim bap", "kimbob", "kimbab", "kim bob"],
+  "tteokbokki": ["tteokbokki", "tteok", "topokki", "tokbokki", "dukbokki", "ddeokbokki", "tteokbokki", "bokki", "boki", "bokie"],
+  "grapes": ["grape", "grapes"],
+  "strawberries": ["strawberry", "strawberries"],
+  "spaghetti": ["spaghetti", "spagetti"],
+};
+
+/* ================= 상태 ================= */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("dyws_" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("dyws_" + k, JSON.stringify(v)); } catch {} },
+};
+let learned = new Set(store.get("learned", []));
+let picks = store.get("picks", []);          // 고른 음식 index 배열
+let stars = store.get("stars", {});          // { foodIndex: {ask:true, ans:true} }
+let talkIdx = 0;
+let filterMode = "all";
+
+/* ================= 도우미 ================= */
+function chip(f) {
+  return `<span class="chipword sayable" data-say="${f.en}" title="눌러서 듣기">${f.en}</span>`;
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000);
+}
+/* 받침이 있으면 "을", 없으면 "를" */
+function josa(word, a, b) {
+  const c = word.charCodeAt(word.length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return b;
+  return (c - 0xac00) % 28 ? a : b;
+}
+
+/* ================= 사진 (위키백과) =================
+   1) 영어 위키백과 문서 요약에서 대표 사진을 가져와요.
+   2) 없으면 한국어 위키백과에서 가져와요.
+   3) 그래도 없으면(인터넷이 안 되면) 이모지를 보여 줘요.
+   찾은 사진 주소는 브라우저에 저장해 두고 다음부터 바로 써요.          */
+const photoCache = store.get("photos", {});     // { foodIndex: url }
+const photoAlt = store.get("photoAlt", {});     // { foodIndex: 몇 번째 다른 사진인지 }
+const photoWaiters = {};                        // 같은 사진을 동시에 여러 번 찾지 않도록
+function sizeUp(url, px) { return url.replace(/\/(\d+)px-/, `/${px}px-`); }
+
+async function wikiSummaryImage(lang, title) {
+  const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+  if (!r.ok) return null;
+  const d = await r.json();
+  return d.thumbnail?.source || d.originalimage?.source || null;
+}
+async function wikiMediaList(lang, title) {
+  const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(title)}`);
+  if (!r.ok) return [];
+  const d = await r.json();
+  return (d.items || [])
+    .filter(it => it.type === "image" && it.srcset && it.srcset.length && !/\.svg/i.test(it.title || "")
+      && !/logo|icon|map|flag|symbol|diagram|chart/i.test(it.title || ""))
+    .map(it => {
+      const s = it.srcset[it.srcset.length - 1].src;
+      return s.startsWith("//") ? "https:" + s : s;
+    });
+}
+async function findPhoto(i) {
+  const f = FOODS[i];
+  for (const t of f.wiki) {
+    try { const u = await wikiSummaryImage("en", t); if (u) return u; } catch {}
+  }
+  try { const u = await wikiSummaryImage("ko", f.kowiki); if (u) return u; } catch {}
+  return null;
+}
+function getPhoto(i) {
+  if (photoCache[i]) return Promise.resolve(photoCache[i]);
+  if (!photoWaiters[i]) {
+    photoWaiters[i] = findPhoto(i).then(u => {
+      if (u) { photoCache[i] = u; store.set("photos", photoCache); }
+      delete photoWaiters[i];
+      return u;
+    });
+  }
+  return photoWaiters[i];
+}
+/* box 안에 사진을 넣어요. 실패하면 이모지가 그대로 보여요.
+   px: 원하는 사진 폭(위키 표준 크기 250 / 330 / 500 중 하나) */
+function setImg(img, u, px) {
+  img.dataset.base = u;
+  img.dataset.step = "0";
+  img.src = sizeUp(u, px);
+}
+function putPhoto(box, i, px) {
+  const f = FOODS[i];
+  box.dataset.food = i; box.dataset.px = px;
+  let img = box.querySelector("img");
+  if (!img) { img = document.createElement("img"); img.alt = f.en; img.referrerPolicy = "no-referrer"; box.prepend(img); }
+  img.classList.remove("ok");
+  img.onload = () => img.classList.add("ok");
+  img.onerror = () => {
+    img.classList.remove("ok");
+    const step = +img.dataset.step;
+    if (step === 0 && img.dataset.base && img.src !== img.dataset.base) {
+      img.dataset.step = "1"; img.src = img.dataset.base;           // 크기를 바꾸지 않은 원래 주소로
+    } else if (step <= 1 && photoCache[i]) {
+      img.dataset.step = "2"; delete photoCache[i]; store.set("photos", photoCache);  // 저장한 주소를 지우고 다시 찾기
+      getPhoto(i).then(u => { if (u && box.dataset.food == i) { img.dataset.base = u; img.src = u; } });
+    }
+  };
+  getPhoto(i).then(u => { if (u && box.dataset.food == i) setImg(img, u, px); });
+}
+/* 🔁 다른 사진으로 바꾸기 */
+async function nextPhoto(i) {
+  const f = FOODS[i];
+  toast("📷 다른 사진을 찾고 있어요...");
+  let list = [];
+  for (const t of f.wiki) { try { list = list.concat(await wikiMediaList("en", t)); } catch {} }
+  try { list = list.concat(await wikiMediaList("ko", f.kowiki)); } catch {}
+  list = [...new Set(list)];
+  if (!list.length) { toast("다른 사진을 찾지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
+  const n = ((photoAlt[i] ?? -1) + 1) % list.length;
+  photoAlt[i] = n; store.set("photoAlt", photoAlt);
+  photoCache[i] = list[n]; store.set("photos", photoCache);
+  refreshPhotos(i);
+  toast(`📷 사진을 바꿨어요! (${n + 1} / ${list.length})`);
+}
+function refreshPhotos(i) {
+  document.querySelectorAll(`[data-food="${i}"]`).forEach(box => {
+    const img = box.querySelector("img");
+    if (img) { img.classList.remove("ok"); setImg(img, photoCache[i], box.dataset.px || 330); }
+  });
+}
+function resetPhotos() {
+  for (const k in photoCache) delete photoCache[k];
+  for (const k in photoAlt) delete photoAlt[k];
+  store.set("photos", {}); store.set("photoAlt", {});
+  renderLearn(); if (document.getElementById("talk").classList.contains("show")) renderTalk();
+  toast("사진을 처음 사진으로 되돌렸어요");
+}
+
+/* ================= 소리 (TTS) ================= */
+let enVoice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  enVoice = vs.find(v => /en-US/i.test(v.lang) && /female|samantha|google us/i.test(v.name))
+         || vs.find(v => /en-US/i.test(v.lang))
+         || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+/* 떡볶이·김밥은 영어 음성이 어색해서 읽기 쉬운 철자로 바꿔 읽어요 */
+const SAY_AS = { "tteokbokki": "dock-bow-key", "kimbap": "kim-bob" };
+function sayable(text) { return text.replace(/tteokbokki|kimbap/gi, m => SAY_AS[m.toLowerCase()]); }
+function speak(text, onend) {
+  if (!("speechSynthesis" in window)) { toast("이 브라우저는 소리 읽기를 지원하지 않아요"); if (onend) setTimeout(onend, 1500); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(sayable(text));
+  u.lang = "en-US"; u.rate = 0.8; u.pitch = 1.1;
+  if (enVoice) u.voice = enVoice;
+  if (onend) { let done = false; const fin = () => { if (!done) { done = true; onend(); } }; u.onend = fin; u.onerror = fin; }
+  speechSynthesis.speak(u);
+}
+
+/* ================= 화면 이동 ================= */
+function go(id) {
+  if (id !== "talk") stopAuto();
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("show", s.id === id));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.go === id));
+  if (id === "talk") renderTalk();
+  if (id === "learn") renderLearn();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.go));
+
+/* data-say 가 있는 것을 누르면 그 단어를 읽어 줘요 */
+document.addEventListener("click", e => {
+  const w = e.target.closest("[data-say]");
+  if (w) { speak(w.dataset.say); w.classList.remove("bounce"); void w.offsetWidth; w.classList.add("bounce"); }
+});
+
+/* ================= 제목 무지개 ================= */
+(function () {
+  const el = document.getElementById("title");
+  const rb = ["#ef3b3b", "#ff8c1a", "#e0b400", "#2fa84f", "#2f6fe0", "#8e44ad"];
+  el.innerHTML = [...el.textContent].map((ch, i) => `<span style="color:${rb[i % rb.length]}">${ch === " " ? "&nbsp;" : ch}</span>`).join("");
+})();
+
+/* ================= 1. 음식 보고 듣고 고르기 ================= */
+document.querySelectorAll("#filter button").forEach(b => b.onclick = () => {
+  filterMode = b.dataset.f;
+  document.querySelectorAll("#filter button").forEach(x => x.classList.toggle("on", x === b));
+  renderLearn();
+});
+function renderLearn() {
+  const g = document.getElementById("learnGrid");
+  g.innerHTML = "";
+  FOODS.forEach((f, i) => {
+    if (filterMode === "book" && !f.book) return;
+    if (filterMode === "new" && f.book) return;
+    const on = picks.includes(i);
+    const d = document.createElement("div");
+    d.className = "fcard" + (learned.has(i) ? " done" : "") + (on ? " picked" : "");
+    d.innerHTML = `
+      <div class="photo" title="눌러서 들어 보기">
+        ${f.book ? '<span class="badge">📘 교과서</span>' : ""}
+        <span>${f.emoji}</span>
+        <button class="swap" title="다른 사진">🔁</button>
+      </div>
+      <button class="en sayword" data-say="${f.en}" title="단어 듣기">🔊 ${f.en}</button>
+      <div class="ko">${f.ko}</div>
+      <button class="pickbtn${on ? " on" : ""}">${on ? "💖 골랐어요" : "🤍 먹고 싶어요!"}</button>
+      <div class="check">${on ? picks.indexOf(i) + 1 : "✔"}</div>`;
+    const ph = d.querySelector(".photo");
+    putPhoto(ph, i, 330);
+    ph.onclick = () => {
+      speak(`${f.en}. Do you want some ${f.en}?`);
+      markLearned(i, d);
+    };
+    d.querySelector(".swap").onclick = e => { e.stopPropagation(); nextPhoto(i); };
+    d.querySelector(".sayword").addEventListener("click", () => markLearned(i, d));
+    d.querySelector(".pickbtn").onclick = () => togglePick(i);
+    g.appendChild(d);
+  });
+  updateLearnBar();
+  renderTray();
+}
+function markLearned(i, d) {
+  if (learned.has(i)) return;
+  learned.add(i); store.set("learned", [...learned]);
+  d.classList.add("done"); updateLearnBar();
+  if (learned.size === FOODS.length) celebrate("음식 20가지를 모두 들어 봤어요! 🍽️");
+}
+function updateLearnBar() {
+  document.getElementById("learnBar").style.width = (learned.size / FOODS.length * 100) + "%";
+  document.getElementById("learnCount").textContent = `${learned.size} / ${FOODS.length}`;
+}
+function renderTray() {
+  const tray = document.getElementById("tray");
+  tray.innerHTML = "";
+  for (let k = 0; k < MAX_PICK; k++) {
+    const s = document.createElement("div");
+    const i = picks[k];
+    if (i !== undefined) {
+      const f = FOODS[i];
+      s.className = "slot filled";
+      s.innerHTML = `<span>${f.emoji}</span><span class="lbl en">${f.en}</span>`;
+      putPhoto(s, i, 250);
+      s.title = "누르면 취소"; s.onclick = () => togglePick(i);
+    } else {
+      s.className = "slot"; s.textContent = `${k + 1}`;
+    }
+    tray.appendChild(s);
+  }
+  const gb = document.getElementById("goTalk");
+  gb.disabled = picks.length === 0;
+  gb.classList.toggle("ready", picks.length === MAX_PICK);
+  document.getElementById("pickCount").textContent = `${picks.length} / ${MAX_PICK}`;
+}
+let autoGo = null;
+function togglePick(i) {
+  clearTimeout(autoGo);
+  const at = picks.indexOf(i);
+  if (at >= 0) picks.splice(at, 1);
+  else {
+    if (picks.length >= MAX_PICK) { toast(`음식은 ${MAX_PICK}개까지 고를 수 있어요! 바꾸려면 먼저 하나를 취소해요.`); return; }
+    picks.push(i);
+    speak(`Do you want some ${FOODS[i].en}?`);
+    if (picks.length === MAX_PICK) {
+      toast("5가지를 모두 골랐어요! Do you want some ~? 말하기로 넘어가요 🎉");
+      confetti(30);
+      autoGo = setTimeout(() => { talkIdx = 0; go("talk"); setTimeout(speakQuestion, 400); }, 2000);
+    }
+  }
+  store.set("picks", picks);
+  renderLearn();
+}
+function clearPicks() { clearTimeout(autoGo); picks = []; store.set("picks", picks); talkIdx = 0; renderLearn(); }
+function startTalk() { clearTimeout(autoGo); talkIdx = 0; go("talk"); setTimeout(speakQuestion, 400); }
+
+/* ================= 2. Do you want some ~? 말하기 ================= */
+let answer = null;   // null | "yes" | "no"
+function cur() { return FOODS[picks[talkIdx]]; }
+function renderTalk() {
+  const has = picks.length > 0;
+  document.getElementById("talkEmpty").style.display = has ? "none" : "block";
+  document.getElementById("talkBody").style.display = has ? "block" : "none";
+  if (!has) return;
+  if (talkIdx >= picks.length) talkIdx = 0;
+  const f = cur();
+
+  const tabs = document.getElementById("talkTabs");
+  tabs.innerHTML = "";
+  picks.forEach((fi, k) => {
+    const b = document.createElement("button");
+    const food = FOODS[fi];
+    b.className = k === talkIdx ? "cur" : "";
+    b.title = food.en;
+    b.innerHTML = `<span>${food.emoji}</span>` + starHtml(fi);
+    putPhoto(b, fi, 250);
+    b.onclick = () => { stopAuto(); talkIdx = k; renderTalk(); setTimeout(speakQuestion, 200); };
+    tabs.appendChild(b);
+  });
+
+  const ph = document.getElementById("tPhoto");
+  ph.innerHTML = `<span>${f.emoji}</span>`;
+  ph.dataset.say = f.en;
+  putPhoto(ph, picks[talkIdx], 500);
+
+  const verb = f.drink ? "마실래" : "먹을래";
+  document.getElementById("tQuestion").innerHTML = `Do you want some ${chip(f)}?`;
+  document.getElementById("tQuestionKo").textContent = `${f.ko} 좀 ${verb}?`;
+  answer = null;
+  updateAnswer();
+  document.getElementById("heard").textContent = "";
+  updateStarTotal();
+}
+function starHtml(fi) {
+  const st = stars[fi] || {};
+  const n = (st.ask ? 1 : 0) + (st.ans ? 1 : 0);
+  return n ? `<span class="star">${"⭐".repeat(n)}</span>` : "";
+}
+function updateAnswer() {
+  const bub = document.getElementById("tAnswerBubble");
+  const en = document.getElementById("tAnswer"), ko = document.getElementById("tAnswerKo");
+  bub.classList.toggle("no", answer === "no");
+  document.getElementById("tAnswerWho").textContent = answer === "no" ? "🙅" : answer === "yes" ? "🙆" : "🙋";
+  if (answer === "yes") { en.textContent = "Yes, please."; ko.textContent = "응, 좋아. (고마워!)"; }
+  else if (answer === "no") { en.textContent = "No, thanks."; ko.textContent = "아니, 괜찮아. (고마워!)"; }
+  else { en.innerHTML = `<span class="blank">?</span>`; ko.textContent = "어떻게 대답할까요? 아래에서 골라 봐요!"; }
+  document.getElementById("yesBtn").classList.toggle("sel", answer === "yes");
+  document.getElementById("noBtn").classList.toggle("sel", answer === "no");
+}
+function chooseAnswer(a) { answer = a; updateAnswer(); speakAnswer(); }
+function speakQuestion(onend) { speak(`Do you want some ${cur().en}?`, typeof onend === "function" ? onend : undefined); }
+function speakAnswer(onend) {
+  if (!answer) { answer = "yes"; updateAnswer(); }
+  speak(answer === "no" ? "No, thanks." : "Yes, please.", typeof onend === "function" ? onend : undefined);
+}
+function moveTalk(d) { stopAuto(); talkIdx = (talkIdx + d + picks.length) % picks.length; renderTalk(); setTimeout(speakQuestion, 300); }
+
+/* --- ▶ 자동 연습: 질문 → (내가 대답할 시간) → 대답 → 다음 음식 --- */
+let autoOn = false, autoTimer = null, autoCount = 0;
+function toggleAuto() { autoOn ? stopAuto() : startAuto(); }
+function startAuto() {
+  autoOn = true; autoCount = 0;
+  document.getElementById("autoBtn").textContent = "⏸ 멈추기";
+  autoStep();
+}
+function stopAuto() {
+  if (!autoOn) return;
+  autoOn = false; clearTimeout(autoTimer);
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  document.getElementById("autoBtn").textContent = "▶ 자동 연습";
+}
+function autoStep() {
+  if (!autoOn) return;
+  renderTalk();
+  const heard = document.getElementById("heard");
+  heard.textContent = "👂 잘 듣고 따라 말해요!";
+  speakQuestion(() => {
+    if (!autoOn) return;
+    heard.textContent = "🗣️ 이제 내가 대답해요! Yes, please. / No, thanks.";
+    autoTimer = setTimeout(() => {
+      if (!autoOn) return;
+      answer = "yes"; updateAnswer();
+      heard.textContent = "🙆 이렇게 대답할 수 있어요!";
+      speakAnswer(() => {
+        if (!autoOn) return;
+        autoCount++;
+        if (autoCount >= picks.length) { stopAuto(); heard.textContent = "🎉 자동 연습 끝! 이제 🎤 버튼으로 직접 말해 봐요."; return; }
+        autoTimer = setTimeout(() => { talkIdx = (talkIdx + 1) % picks.length; autoStep(); }, 1200);
+      });
+    }, 3000);
+  });
+}
+
+/* --- 말하기 (음성 인식) --- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let srBlocked = !SR;
+function selfCheckMode() { // 음성 인식을 쓸 수 없을 때: 소리 내어 말한 뒤 스스로 확인
+  const a = document.getElementById("micAsk"), b = document.getElementById("micAns");
+  a.textContent = "🗣️ 질문을 소리 내어 말했어요!";
+  b.textContent = "🗣️ 대답을 소리 내어 말했어요!";
+  a.onclick = () => { document.getElementById("heard").textContent = "👏 질문을 큰 소리로 잘 말했어요!"; giveStar("ask"); };
+  b.onclick = () => { document.getElementById("heard").textContent = "👏 대답을 큰 소리로 잘 말했어요!"; giveStar("ans"); };
+}
+if (srBlocked) selfCheckMode();
+let listening = false;
+function foodHit(t, f) {
+  const names = ALIAS[f.en] || [f.en.toLowerCase()];
+  return names.some(n => t.includes(n));
+}
+function listen(kind) {
+  if (!SR || listening) return;
+  stopAuto();
+  const f = cur();
+  const rec = new SR();
+  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 5;
+  const btn = document.getElementById(kind === "ask" ? "micAsk" : "micAns");
+  const other = document.getElementById(kind === "ask" ? "micAns" : "micAsk");
+  const label = btn.textContent;
+  const heard = document.getElementById("heard");
+  const target = kind === "ask" ? `Do you want some ${f.en}?` : "Yes, please. / No, thanks.";
+  listening = true; btn.textContent = "👂 듣고 있어요... 말해 보세요!"; btn.disabled = true; other.disabled = true;
+  heard.innerHTML = `<span class="en">"${target}"</span> 라고 말해 보세요`;
+  rec.onresult = e => {
+    const alts = [...e.results[0]].map(a => a.transcript.toLowerCase());
+    let ok, said = null;
+    if (kind === "ask") {
+      ok = alts.some(t => /want/.test(t) && (/some|sum/.test(t) || foodHit(t, f)));
+    } else {
+      const yes = alts.some(t => /yes|yeah|yep/.test(t) && /please|pleas|plea/.test(t));
+      const no = alts.some(t => /\bno\b|know/.test(t) && /thank/.test(t));
+      ok = yes || no; said = yes ? "yes" : no ? "no" : null;
+    }
+    heard.innerHTML = `내가 말한 것: <span class="en">"${alts[0]}"</span>`;
+    if (ok) {
+      heard.innerHTML += " → 🎉 아주 잘했어요! ⭐";
+      if (said) { answer = said; updateAnswer(); }
+      giveStar(kind);
+    } else heard.innerHTML += ` → 🙂 한 번 더! <span class="en">${target}</span>`;
+  };
+  rec.onerror = ev => {
+    if (/not-allowed|service-not-allowed|audio-capture/.test(ev.error)) {
+      srBlocked = true;
+      heard.textContent = "🎤 마이크를 쓸 수 없어요. 큰 소리로 말하고 아래 버튼을 눌러요!";
+    } else heard.textContent = "🙂 잘 안 들렸어요. 다시 해 볼까요?";
+  };
+  rec.onend = () => {
+    listening = false; btn.disabled = false; other.disabled = false; btn.textContent = label;
+    if (srBlocked) selfCheckMode();
+  };
+  try { rec.start(); } catch { rec.onend(); }
+}
+
+/* --- 별 --- */
+function giveStar(kind) {
+  const fi = picks[talkIdx];
+  stars[fi] = stars[fi] || {};
+  const first = !stars[fi][kind];
+  stars[fi][kind] = true;
+  store.set("stars", stars);
+  confetti(25);
+  const btn = document.querySelectorAll("#talkTabs button")[talkIdx];
+  if (btn) { btn.querySelector(".star")?.remove(); btn.insertAdjacentHTML("beforeend", starHtml(fi)); }
+  updateStarTotal();
+  if (first && picks.length && picks.every(p => stars[p]?.ask && stars[p]?.ans)) {
+    setTimeout(() => celebrate(`음식 ${picks.length}가지로 묻고 대답하기를 모두 해냈어요!`), 700);
+  }
+}
+function updateStarTotal() {
+  const n = picks.reduce((s, p) => s + (stars[p]?.ask ? 1 : 0) + (stars[p]?.ans ? 1 : 0), 0);
+  document.getElementById("starTotal").textContent = `${"⭐".repeat(n) || "아직 없어요"} (${n} / ${picks.length * 2})`;
+}
+
+/* ================= 축하 효과 ================= */
+function confetti(n) {
+  const cols = ["#ef3b3b", "#ff8c1a", "#ffd93b", "#2fa84f", "#2f6fe0", "#8e44ad", "#ff8fc1"];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("div");
+    d.className = "confetti";
+    d.style.left = Math.random() * 100 + "vw";
+    d.style.background = cols[Math.floor(Math.random() * cols.length)];
+    d.style.animationDuration = 1.5 + Math.random() * 1.5 + "s";
+    d.style.animationDelay = Math.random() * .3 + "s";
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 3500);
+  }
+}
+function celebrate(msg) {
+  document.getElementById("celebrateText").textContent = msg;
+  document.getElementById("celebrate").classList.add("show");
+  confetti(60);
+  speak("Great job!");
+}
+
+/* ================= 시작 ================= */
+renderLearn();
+</script>
+</body>
+</html>
