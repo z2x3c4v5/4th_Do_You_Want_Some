@@ -5,211 +5,293 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Do you want some ___? 음식 영어 놀이</title>
 <style>
+  /* ===== 디자인: "영어 레스토랑" – 칠판 메뉴판 + 체크무늬 식탁보 + 접시 ===== */
   :root {
-    --bg: #fff8ec;
-    --ink: #3a2e2a;
-    --soft: #8a7a70;
-    --card: #ffffff;
-    --accent: #ff7a59;
-    --accent2: #4fb3ff;
-    --good: #2fbf71;
-    --no: #ff6b8a;
-    --radius: 22px;
+    --bg: #fdf6e9;
+    --ink: #3b2a20;
+    --soft: #8c7663;
+    --card: #fffdf8;
+    --tomato: #e8453c;
+    --mustard: #f4b400;
+    --basil: #3f9b4f;
+    --berry: #d9467a;
+    --sky: #3b8fd9;
+    --wood: #b07a4a;
+    --board: #2f4a3a;
+    --radius: 20px;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: "Jua", "BM JUA", "Nanum Square Round", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-    background: var(--bg);
     color: var(--ink);
     min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(176,122,74,.13) 1.5px, transparent 1.6px);
+    background-size: 22px 22px;
   }
   .en { font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", system-ui, sans-serif; }
-  header { text-align: center; padding: 18px 12px 6px; }
-  header h1 { margin: 0; font-size: clamp(26px, 5vw, 42px); letter-spacing: 1px; }
-  header h1 .rainbow span { display: inline-block; }
-  header p { margin: 6px 0 0; color: var(--soft); font-size: 17px; }
 
+  /* ---- 칠판 간판 ---- */
+  header {
+    position: relative; text-align: center; color: #fff;
+    margin: 0 auto; max-width: 1100px; padding: 30px 16px 22px;
+    background: var(--board);
+    background-image: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.08), transparent 60%);
+    border: 10px solid var(--wood); border-top: 0; border-radius: 0 0 28px 28px;
+    box-shadow: 0 8px 0 #8a5c33, 0 14px 24px rgba(0,0,0,.15);
+  }
+  header::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px;
+    background: repeating-linear-gradient(90deg, var(--tomato) 0 22px, #fff 22px 44px);
+  }
+  header h1 { margin: 6px 0 0; font-size: clamp(28px, 5.4vw, 46px); letter-spacing: 1px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  header h1 .rainbow span { display: inline-block; }
+  header h1 .rainbow span:nth-child(odd) { transform: rotate(-3deg); }
+  header h1 .rainbow span:nth-child(even) { transform: rotate(3deg); }
+  header p { margin: 10px 0 0; color: #d8e8dc; font-size: 17px; }
+  header .open {
+    display: inline-block; margin-bottom: 4px; padding: 3px 14px; border-radius: 999px;
+    border: 2px dashed rgba(255,255,255,.55); font-size: 14px; letter-spacing: 3px; color: #ffe9a8;
+  }
+
+  /* ---- 메뉴 탭 ---- */
   nav {
     display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-    padding: 14px 10px; position: sticky; top: 0; z-index: 10;
-    background: rgba(255, 248, 236, .95); backdrop-filter: blur(6px);
+    padding: 18px 10px 12px; position: sticky; top: 0; z-index: 10;
+    background: rgba(253, 246, 233, .94); backdrop-filter: blur(6px);
   }
   nav button {
-    border: 3px solid #eadccc; background: #fff; color: var(--ink);
-    border-radius: 999px; padding: 10px 18px; font-size: 18px; font-family: inherit;
-    cursor: pointer; transition: transform .15s;
+    border: 3px solid var(--ink); background: #fff; color: var(--ink);
+    border-radius: 14px; padding: 10px 18px; font-size: 18px; font-family: inherit;
+    cursor: pointer; transition: transform .15s; box-shadow: 4px 4px 0 var(--ink);
   }
-  nav button:hover { transform: translateY(-2px); }
-  nav button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  nav button.active { background: var(--mustard); }
   nav button .num {
     display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-    background: #ffe2d6; color: var(--accent); margin-right: 6px; font-size: 15px;
+    background: var(--ink); color: #fff; margin-right: 6px; font-size: 15px;
   }
-  nav button.active .num { background: #fff; }
 
   main { max-width: 1100px; margin: 0 auto; padding: 8px 16px 60px; }
   section { display: none; animation: pop .3s ease; }
   section.show { display: block; }
   @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+  /* ---- 주문 안내 (영수증 모양) ---- */
   .guide {
-    background: #fff; border-radius: var(--radius); padding: 14px 20px; margin: 6px 0 18px;
-    border: 3px dashed #ffd2bf; font-size: 19px; line-height: 1.55;
+    position: relative; background: #fff; padding: 18px 22px 22px; margin: 6px auto 20px; max-width: 860px;
+    font-size: 19px; line-height: 1.6; border-radius: 6px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.08);
+    -webkit-mask: radial-gradient(10px at 50% 100%, transparent 98%, #000) 0 0 / 20px 100% repeat-x;
+            mask: radial-gradient(10px at 50% 100%, transparent 98%, #000) 0 0 / 20px 100% repeat-x;
   }
-  .guide b { color: var(--accent); }
+  .guide::before {
+    content: "🧾 ORDER GUIDE"; display: block; font-size: 14px; letter-spacing: 3px; color: var(--soft);
+    border-bottom: 2px dashed #e5d6c4; padding-bottom: 6px; margin-bottom: 8px;
+  }
+  .guide b { color: var(--tomato); }
 
-  /* ---------- 음식 카드 ---------- */
-  .filter { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  /* ---- 분류 버튼 ---- */
+  .filter { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
   .filter button {
     font-family: inherit; font-size: 17px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
-    border: 3px solid #eadccc; background: #fff; color: var(--ink);
+    border: 3px solid var(--ink); background: #fff; color: var(--ink);
   }
-  .filter button.on { background: var(--accent2); border-color: var(--accent2); color: #fff; }
-  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .filter button.on { background: var(--ink); color: #fff; }
+
+  /* ---- 메뉴 카드 (체크무늬 식탁 위 접시) ---- */
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .fcard {
     position: relative; background: var(--card); border-radius: var(--radius);
-    border: 4px solid transparent; box-shadow: 0 4px 0 #eadccc;
-    padding: 10px; text-align: center; transition: transform .15s, border-color .15s; user-select: none;
+    border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+    padding: 0 12px 12px; text-align: center; transition: transform .15s; user-select: none; overflow: visible;
   }
-  .fcard:hover { transform: translateY(-3px) rotate(-1deg); }
+  .fcard:hover { transform: translate(-2px, -3px); }
   .photo {
-    position: relative; height: 120px; border-radius: 16px; overflow: hidden; cursor: pointer;
-    background: #fff3e2; display: grid; place-items: center; font-size: 56px;
-    border: 2px solid rgba(0,0,0,.06);
+    position: relative; height: 150px; margin: 0 -12px 0; border-radius: 17px 17px 0 0; cursor: pointer;
+    display: grid; place-items: center; font-size: 56px;
+    background-color: #fff;
+    background-image:
+      linear-gradient(90deg, rgba(232,69,60,.28) 50%, transparent 50%),
+      linear-gradient(rgba(232,69,60,.28) 50%, transparent 50%);
+    background-size: 24px 24px;
+    border-bottom: 3px solid var(--ink);
   }
-  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+  /* 접시 */
+  .photo::before {
+    content: ""; position: absolute; width: 128px; height: 128px; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #f1ece4, 0 6px 10px rgba(0,0,0,.25);
+  }
+  .photo > span:not(.badge) { position: relative; }
+  .photo img {
+    position: absolute; width: 108px; height: 108px; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    border-radius: 50%; object-fit: cover; opacity: 0; transition: opacity .4s, transform .3s; z-index: 1;
+  }
   .photo img.ok { opacity: 1; }
+  .photo:hover img { transform: translate(-50%, -50%) rotate(8deg) scale(1.05); }
   .photo .swap {
-    position: absolute; right: 4px; bottom: 4px; z-index: 2; border: none; border-radius: 10px;
-    background: rgba(255,255,255,.85); font-size: 13px; padding: 2px 6px; cursor: pointer; font-family: inherit;
+    position: absolute; right: 6px; bottom: 6px; z-index: 2; border: 2px solid var(--ink); border-radius: 50%;
+    width: 30px; height: 30px; background: #fff; font-size: 13px; padding: 0; cursor: pointer; font-family: inherit;
   }
   .badge {
-    position: absolute; left: 6px; top: 6px; z-index: 2; background: #2f6fe0; color: #fff;
-    font-size: 12px; padding: 2px 7px; border-radius: 999px;
+    position: absolute; left: 8px; top: 8px; z-index: 2; background: var(--sky); color: #fff;
+    font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 2px solid var(--ink);
   }
-  .fcard .ko { color: var(--soft); font-size: 16px; }
+  .fcard .ko { color: var(--soft); font-size: 16px; margin-top: 2px; }
   .sayword {
-    display: inline-block; border: none; background: #f3ecff; color: var(--ink); border-radius: 12px;
-    padding: 4px 10px; cursor: pointer; font-size: 22px; margin-top: 8px; font-weight: bold;
+    display: inline-block; border: none; background: transparent; color: var(--ink); border-radius: 12px;
+    padding: 4px 6px; cursor: pointer; font-size: 21px; margin-top: 10px; font-weight: bold; white-space: nowrap; max-width: 100%;
+    border-bottom: 3px dotted #d6c4b0;
   }
-  .sayword:hover { background: #e6dcff; }
+  .sayword:hover { background: #fff3d6; }
   .sayable { cursor: pointer; }
   .bounce { animation: bounce .35s; }
   @keyframes bounce { 40% { transform: scale(1.15); } }
   .pickbtn {
-    display: block; width: 100%; margin-top: 8px; padding: 9px 6px; border-radius: 14px; font-family: inherit;
-    font-size: 17px; cursor: pointer; border: 3px solid #ffd2bf; background: #fff; color: var(--accent);
+    display: block; width: 100%; margin-top: 10px; padding: 9px 6px; border-radius: 12px; font-family: inherit;
+    font-size: 17px; cursor: pointer; border: 3px solid var(--ink); background: #fff; color: var(--ink);
   }
-  .pickbtn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pickbtn:hover { background: #fff3d6; }
+  .pickbtn.on { background: var(--tomato); color: #fff; }
   .fcard .check {
-    position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%; z-index: 3;
-    background: var(--good); color: #fff; display: none; place-items: center; font-size: 20px; box-shadow: 0 3px 0 #1f8f53;
+    position: absolute; top: -14px; right: -14px; width: 38px; height: 38px; border-radius: 50%; z-index: 3;
+    background: var(--basil); color: #fff; display: none; place-items: center; font-size: 18px;
+    border: 3px solid var(--ink);
   }
   .fcard.done .check { display: grid; }
-  .fcard.picked { border-color: var(--accent); }
-  .fcard.picked .check { display: grid; background: var(--accent); box-shadow: 0 3px 0 #c9553a; }
+  .fcard.picked { background: #fff1e6; }
+  .fcard.picked .check { display: grid; background: var(--tomato); font-size: 20px; transform: rotate(-10deg); }
 
+  /* ---- 나의 쟁반 ---- */
   .picker {
-    position: sticky; top: 70px; z-index: 5; background: #fff; border-radius: var(--radius);
-    padding: 12px; margin-bottom: 16px; box-shadow: 0 4px 0 #eadccc; text-align: center;
+    position: sticky; top: 76px; z-index: 5; border-radius: 26px; padding: 12px 14px 14px; margin-bottom: 18px;
+    text-align: center; color: #fff;
+    background: linear-gradient(180deg, #c58c57, var(--wood));
+    border: 3px solid #6e4524; box-shadow: inset 0 0 0 6px rgba(255,255,255,.12), 0 6px 0 #6e4524;
   }
-  .picker-title { font-size: 19px; }
-  .tray { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 6px; margin-top: 6px; }
+  .picker-title { font-size: 19px; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
+  .tray { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 8px 4px; margin-top: 4px; }
   .slot {
-    width: 84px; height: 84px; border-radius: 18px; border: 3px dashed #d9c9b8; overflow: hidden; position: relative;
-    display: grid; place-items: center; font-size: 22px; color: var(--soft); text-align: center; background: #fffaf3;
+    width: 84px; height: 84px; border-radius: 50%; overflow: hidden; position: relative;
+    display: grid; place-items: center; font-size: 22px; color: #b5a593; text-align: center;
+    background: #fff; box-shadow: inset 0 0 0 7px #f1ece4, 0 4px 6px rgba(0,0,0,.25);
   }
-  .slot.filled { border: 3px solid var(--accent); cursor: pointer; font-size: 34px; }
-  .slot.filled img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .slot.filled { cursor: pointer; font-size: 34px; box-shadow: 0 0 0 4px var(--mustard), 0 4px 6px rgba(0,0,0,.25); }
+  .slot.filled img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
   .slot .lbl {
-    position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); color: #fff;
-    font-size: 13px; padding: 2px 0; z-index: 2;
+    position: absolute; left: 0; right: 0; bottom: 0; background: rgba(59,42,32,.75); color: #fff;
+    font-size: 12px; padding: 2px 0 6px; z-index: 2;
   }
+  .picker .btn.gray { background: #fff; color: var(--ink); }
   #goTalk.ready { animation: bounce 1s infinite; }
-  @media (max-width: 600px) { .picker { position: static; } .slot { width: 60px; height: 60px; } .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) {
+    .picker { position: static; }
+    .slot { width: 52px; height: 52px; font-size: 18px; } .slot.filled { font-size: 24px; } .slot .lbl { font-size: 10px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .tray { gap: 8px; } .sayword { font-size: 18px; }
+    .photo { height: 120px; } .photo::before { width: 100px; height: 100px; } .photo img { width: 84px; height: 84px; }
+  }
 
   .progress { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 18px; }
-  .bar { flex: 1; height: 18px; background: #f1e5d8; border-radius: 999px; overflow: hidden; }
-  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #ff7a59, #ffc93c, #2fbf71, #4fb3ff, #a66cff); transition: width .4s; }
-
-  /* ---------- 말하기 ---------- */
-  .stage { background: #fff; border-radius: 28px; padding: 22px; box-shadow: 0 6px 0 #eadccc; text-align: center; }
-  .bigphoto {
-    position: relative; width: min(340px, 80vw); height: min(240px, 56vw); margin: 0 auto 16px; border-radius: 28px;
-    overflow: hidden; display: grid; place-items: center; font-size: 96px; background: #fff3e2; cursor: pointer;
-    border: 3px solid rgba(0,0,0,.06);
+  .bar { flex: 1; height: 20px; background: #fff; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .bar > div {
+    height: 100%; width: 0; transition: width .4s;
+    background: repeating-linear-gradient(45deg, var(--mustard) 0 12px, #ffd45c 12px 24px);
   }
-  .bigphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+
+  /* ---- 말하기: 식탁 장면 ---- */
+  .stage {
+    background: var(--card); border-radius: 26px; padding: 22px; text-align: center;
+    border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+  }
+  .bigphoto {
+    position: relative; width: min(300px, 74vw); height: min(300px, 74vw); margin: 0 auto 18px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 96px; background: #fff; cursor: pointer;
+    box-shadow: 0 0 0 14px #f1ece4, 0 0 0 17px #d9cfc2, 0 14px 24px rgba(0,0,0,.25);
+  }
+  .bigphoto::after { content: "🍴"; position: absolute; right: -36px; top: 40%; font-size: 40px; }
+  .bigphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; border-radius: 50%; }
   .bigphoto img.ok { opacity: 1; }
   .talk { display: flex; flex-direction: column; gap: 14px; max-width: 680px; margin: 0 auto; }
   .bubble {
-    display: flex; align-items: center; gap: 12px; text-align: left;
-    padding: 14px 18px; border-radius: 22px; font-size: clamp(22px, 3.6vw, 30px); position: relative;
+    display: flex; align-items: center; gap: 12px; text-align: left; border: 3px solid var(--ink);
+    padding: 14px 18px; border-radius: 22px 22px 22px 6px; font-size: clamp(22px, 3.6vw, 30px); position: relative;
   }
-  .bubble .who { font-size: 40px; flex-shrink: 0; }
+  .bubble .who {
+    font-size: 34px; flex-shrink: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    background: #fff; border: 3px solid var(--ink);
+  }
   .bubble .txt { flex: 1; }
-  .bubble.q { background: #e6f4ff; }
-  .bubble.a { background: #fff0e0; flex-direction: row-reverse; text-align: right; }
-  .bubble.a.no { background: #ffe6ee; }
+  .bubble.q { background: #e3f1ff; margin-right: 40px; }
+  .bubble.a { background: #fff2cc; flex-direction: row-reverse; text-align: right; border-radius: 22px 22px 6px 22px; margin-left: 40px; }
+  .bubble.a.no { background: #ffe1ea; }
   .chipword {
-    display: inline-block; padding: 0 12px; border-radius: 12px; background: #ffe08a; border: 2px solid rgba(0,0,0,.1);
-    font-weight: bold;
+    display: inline-block; padding: 0 12px; border-radius: 10px; background: var(--mustard); border: 3px solid var(--ink);
+    font-weight: bold; transform: rotate(-2deg);
   }
-  .blank { display: inline-block; min-width: 110px; border-bottom: 4px solid var(--ink); text-align: center; }
+  .blank { display: inline-block; min-width: 110px; border-bottom: 4px dashed var(--ink); text-align: center; }
   .ko-line { font-size: 16px; color: var(--soft); margin-top: 2px; }
 
   .btn {
-    border: none; border-radius: 18px; padding: 12px 20px; font-size: 20px; font-family: inherit;
-    cursor: pointer; color: #fff; background: var(--accent2); box-shadow: 0 4px 0 #2f86c9; transition: transform .1s;
+    border: 3px solid var(--ink); border-radius: 16px; padding: 11px 20px; font-size: 20px; font-family: inherit;
+    cursor: pointer; color: #fff; background: var(--sky); box-shadow: 4px 4px 0 var(--ink); transition: transform .1s;
   }
-  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2f86c9; }
-  .btn.orange { background: var(--accent); box-shadow: 0 4px 0 #c9553a; }
-  .btn.green { background: var(--good); box-shadow: 0 4px 0 #1f8f53; }
-  .btn.pink { background: var(--no); box-shadow: 0 4px 0 #c94a66; }
-  .btn.purple { background: #9b6cff; box-shadow: 0 4px 0 #7247d1; }
-  .btn.gray { background: #b8aca2; box-shadow: 0 4px 0 #8f847b; }
-  .btn.small { padding: 8px 14px; font-size: 17px; border-radius: 14px; }
+  .btn:hover { transform: translate(-1px, -1px); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.orange { background: var(--tomato); }
+  .btn.green { background: var(--basil); }
+  .btn.pink { background: var(--berry); }
+  .btn.purple { background: var(--mustard); color: var(--ink); }
+  .btn.gray { background: #9c8b7c; }
+  .btn.small { padding: 6px 12px; font-size: 17px; border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); }
   .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .btn.sel { outline: 4px solid var(--ink); outline-offset: 2px; }
-  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .btn.sel { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); outline: 4px solid var(--mustard); outline-offset: 2px; }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
 
-  .tabs-mini { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs-mini { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
   .tabs-mini button {
     width: 66px; height: 66px; border-radius: 50%; cursor: pointer; font-size: 28px; padding: 0;
-    border: 4px solid #fff; box-shadow: 0 0 0 3px #eadccc; position: relative; background: #fff3e2; overflow: visible;
+    border: 3px solid var(--ink); position: relative; background: #fff; box-shadow: inset 0 0 0 5px #f1ece4;
   }
   .tabs-mini button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   .slot img, .tabs-mini button img { opacity: 0; transition: opacity .4s; }
   .slot img.ok, .tabs-mini button img.ok { opacity: 1; }
-  .tabs-mini button.cur { box-shadow: 0 0 0 4px var(--accent); transform: scale(1.1); }
-  .tabs-mini button .star { position: absolute; bottom: -12px; right: -12px; font-size: 16px; white-space: nowrap; }
+  .tabs-mini button.cur { box-shadow: 0 0 0 4px var(--mustard), 4px 6px 0 4px var(--ink); transform: scale(1.12); }
+  .tabs-mini button .star { position: absolute; bottom: -12px; right: -12px; font-size: 16px; white-space: nowrap; z-index: 2; }
 
-  .heard { font-size: 18px; color: var(--soft); min-height: 26px; margin-top: 6px; }
-  .stars-total { font-size: 22px; text-align: center; margin-bottom: 10px; }
+  .heard { font-size: 18px; color: var(--soft); min-height: 26px; margin-top: 8px; }
+  .stars-total {
+    font-size: 21px; text-align: center; margin: 0 auto 14px; width: fit-content; padding: 6px 18px;
+    background: #fff; border: 3px solid var(--ink); border-radius: 999px;
+  }
   .empty { text-align: center; padding: 40px 10px; font-size: 22px; }
-  .mode-note { font-size: 16px; color: var(--soft); margin-top: 6px; }
+  .mode-note { font-size: 16px; color: var(--soft); margin-top: 8px; }
 
-  .celebrate { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.35); z-index: 50; }
+  .celebrate { position: fixed; inset: 0; display: none; place-items: center; background: rgba(40,28,20,.45); z-index: 50; }
   .celebrate.show { display: grid; }
-  .celebrate .box { background: #fff; border-radius: 30px; padding: 30px 40px; text-align: center; font-size: 26px; animation: pop .3s ease; max-width: 90vw; }
+  .celebrate .box {
+    background: #fff; border-radius: 26px; padding: 30px 40px; text-align: center; font-size: 26px;
+    animation: pop .3s ease; max-width: 90vw; border: 4px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
+  }
   .celebrate .box .big { font-size: 70px; }
   .confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
   .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
-    padding: 12px 22px; border-radius: 999px; font-size: 18px; opacity: 0; transition: opacity .3s; z-index: 70;
-    pointer-events: none; max-width: 92vw; text-align: center;
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--board); color: #fff;
+    padding: 12px 22px; border-radius: 14px; font-size: 18px; opacity: 0; transition: opacity .3s; z-index: 70;
+    pointer-events: none; max-width: 92vw; text-align: center; border: 3px solid var(--wood);
   }
   .toast.show { opacity: 1; }
   footer { text-align: center; color: var(--soft); font-size: 14px; padding: 20px; line-height: 1.7; }
-  footer button { font-family: inherit; font-size: 13px; border: 1px solid #d9c9b8; background: #fff; border-radius: 10px; padding: 3px 10px; cursor: pointer; color: var(--soft); }
+  footer button { font-family: inherit; font-size: 13px; border: 2px solid var(--ink); background: #fff; border-radius: 10px; padding: 3px 10px; cursor: pointer; color: var(--ink); }
 </style>
 </head>
 <body>
 
 <header>
+  <div class="open en">★ ENGLISH RESTAURANT ★ OPEN</div>
   <h1><span class="rainbow en" id="title">Do you want some ___?</span> 🍕</h1>
   <p>맛있는 음식 <span class="total"></span>가지를 보고 듣고, 친구에게 영어로 권해 봐요!</p>
 </header>
@@ -225,12 +307,12 @@
     <div class="guide">
       👆 <b>음식 사진</b>을 누르면: <span class="en">Pizza. Do you want some pizza?</span> 를 읽어 줘요.<br>
       🔊 <b>음식 단어</b>를 누르면: 단어만 읽어 줘요. (<span class="en">pizza</span>)<br>
-      💖 <b>먹고 싶어요!</b> 버튼으로 친구에게 권하고 싶은 음식 <b>5가지</b>를 골라요.
+      🍴 <b>쟁반에 담기</b> 버튼으로 친구에게 권하고 싶은 음식 <b>5가지</b>를 골라요.
       다 고르면 <span class="en"><b>Do you want some ___?</b></span> 말하기로 넘어가요!<br>
       📘 표시는 교과서에서 배운 단어예요.
     </div>
     <div class="picker">
-      <div class="picker-title">💖 내가 고른 음식 <b id="pickCount">0 / 5</b></div>
+      <div class="picker-title">🍽️ 나의 쟁반 <b id="pickCount">0 / 5</b></div>
       <div class="tray" id="tray"></div>
       <div class="row" style="margin-top:10px;">
         <button class="btn gray small" onclick="clearPicks()">🔄 다시 고르기</button>
@@ -258,7 +340,7 @@
     </div>
     <div id="talkBody" style="display:none;">
       <div class="guide">
-        🧑 내가 친구에게 물어봐요: <span class="en"><b>Do you want some ___?</b></span><br>
+        🧑‍🍳 내가 친구에게 권해요: <span class="en"><b>Do you want some ___?</b></span><br>
         🙋 친구는 대답해요: <span class="en"><b>Yes, please.</b></span> 🙆 또는 <span class="en"><b>No, thanks.</b></span> 🙅<br>
         ⭐ 음식마다 <b>질문 말하기 ⭐</b> + <b>대답 말하기 ⭐</b> = 별 2개를 모아요!
       </div>
@@ -268,7 +350,7 @@
         <div class="bigphoto sayable" id="tPhoto" title="눌러서 듣기"></div>
         <div class="talk">
           <div class="bubble q">
-            <span class="who">🧑</span>
+            <span class="who">🧑‍🍳</span>
             <div class="txt">
               <div class="en" id="tQuestion"></div>
               <div class="ko-line" id="tQuestionKo"></div>
@@ -539,7 +621,7 @@ document.addEventListener("click", e => {
 /* ================= 제목 무지개 ================= */
 (function () {
   const el = document.getElementById("title");
-  const rb = ["#ef3b3b", "#ff8c1a", "#e0b400", "#2fa84f", "#2f6fe0", "#8e44ad"];
+  const rb = ["#ffb3a7", "#ffd27a", "#fff3a0", "#b8f0b0", "#a8d8ff", "#e0c2ff"];
   el.innerHTML = [...el.textContent].map((ch, i) => `<span style="color:${rb[i % rb.length]}">${ch === " " ? "&nbsp;" : ch}</span>`).join("");
 })();
 
@@ -566,7 +648,7 @@ function renderLearn() {
       </div>
       <button class="en sayword" data-say="${f.en}" title="단어 듣기">🔊 ${f.en}</button>
       <div class="ko">${f.ko}</div>
-      <button class="pickbtn${on ? " on" : ""}">${on ? "💖 골랐어요" : "🤍 먹고 싶어요!"}</button>
+      <button class="pickbtn${on ? " on" : ""}">${on ? "✅ 담았어요" : "🍴 쟁반에 담기"}</button>
       <div class="check">${on ? picks.indexOf(i) + 1 : "✔"}</div>`;
     const ph = d.querySelector(".photo");
     putPhoto(ph, i, 330);
