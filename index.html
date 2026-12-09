@@ -286,6 +286,53 @@
   .bubble.myturn { animation: glow 1s ease-in-out infinite; }
   @keyframes glow { 50% { box-shadow: 0 0 0 6px var(--mustard); } }
 
+  /* ---- 공책에 적어보기 ---- */
+  @font-face {
+    font-family: "EduNote"; font-weight: 500; font-display: block;
+    src: url("fonts/EduNSWACTFoundation-Medium.ttf") format("truetype");
+  }
+  .notebook {
+    background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink);
+    padding: 16px 18px 20px 46px; position: relative; max-width: 1000px; margin: 0 auto;
+  }
+  .notebook::before {   /* 공책 스프링 */
+    content: ""; position: absolute; left: 12px; top: 18px; bottom: 18px; width: 16px;
+    background: radial-gradient(circle at 8px 8px, #fff 4px, var(--ink) 5px, transparent 6px) 0 0 / 16px 28px repeat-y;
+  }
+  .nb-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 21px; margin-bottom: 8px; }
+  .nb-sub { font-size: 16px; color: var(--soft); }
+  .nb-cols, .nb-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 2.3fr); gap: 12px; align-items: center; }
+  .nb-cols { font-size: 15px; color: var(--soft); text-align: center; border-bottom: 2px solid #eadfce; padding-bottom: 4px; }
+  .nb-row { padding: 8px 0; border-bottom: 2px solid #f1e8da; }
+  .nb-label { text-align: center; font-size: 15px; cursor: pointer; }
+  .nb-label .thumb {
+    width: 58px; height: 58px; margin: 0 auto 2px; border-radius: 50%; position: relative; overflow: hidden;
+    display: grid; place-items: center; font-size: 28px; background: #fff; border: 3px solid var(--ink);
+  }
+  .nb-label .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .nb-label .thumb img.ok { opacity: 1; }
+  .nb-line { cursor: pointer; }
+  .nb-line svg { display: block; width: 100%; height: auto; }
+  .nb-qa { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; }
+  .nb-qa .tag { text-align: center; font-size: 16px; }
+  .note-tools { margin: 0 0 16px; }
+  .note-tools .btn.sel { outline: 4px solid var(--mustard); }
+  @media (max-width: 700px) {
+    .notebook { padding-left: 34px; padding-right: 10px; }
+    .notebook::before { left: 8px; }
+    .nb-cols { display: none; }
+    .nb-row { grid-template-columns: 70px minmax(0, 1fr); }
+    .nb-row .nb-line.sent { grid-column: 1 / -1; }
+    .nb-qa { grid-template-columns: 56px minmax(0, 1fr); }
+  }
+  @media print {
+    body { background: #fff; }
+    header, nav, footer, .guide, .note-tools, .toast { display: none !important; }
+    section { display: none !important; }
+    section#note { display: block !important; }
+    .notebook { box-shadow: none; border-width: 2px; }
+  }
+
   .heard { font-size: 18px; color: var(--soft); min-height: 26px; margin-top: 8px; }
   .stars-total {
     font-size: 21px; text-align: center; margin: 0 auto 14px; width: fit-content; padding: 6px 18px;
@@ -325,6 +372,7 @@
 <nav>
   <button data-go="learn" class="active"><span class="num">1</span>음식 보고 듣고 고르기</button>
   <button data-go="talk"><span class="num">2</span>Do you want some ~? 말하기</button>
+  <button data-go="note"><span class="num">3</span>✏️ 공책에 적어보기</button>
 </nav>
 
 <main>
@@ -414,6 +462,35 @@
           <button class="btn" onclick="moveTalk(1)">다음 음식 ▶</button>
         </div>
         <div class="mode-note">▶ 자동 연습: 앱이 음식마다 <b>내가 물어볼 차례 🧑‍🍳</b>인지 <b>내가 대답할 차례 🙋</b>인지 정해 줘요. 화면에 나온 문장을 시간 안에 큰 소리로 말해요!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 공책에 적어보기 -->
+  <section id="note">
+    <div id="noteEmpty" class="stage empty">
+      🙈 아직 고른 음식이 없어요!<br>음식을 고르면 영어 공책에 문장이 써져요.<br><br>
+      <button class="btn orange" onclick="go('learn')">음식 고르러 가기</button>
+    </div>
+    <div id="noteBody" style="display:none;">
+      <div class="guide">
+        ✏️ 내가 고른 음식 5개로 만든 문장이 <b>영어 공책</b>에 써져 있어요. 학습지에 그대로 보고 적어요!<br>
+        📏 소문자 몸통은 <b>가운데 칸</b>, 키 큰 글자(D, d, t)는 <b>맨 윗줄</b>까지, 꼬리(y, g, p)는 <b>아랫칸</b>으로! 글자는 <b style="color:#e8453c">빨간 줄</b> 위에 앉아요.
+      </div>
+      <div class="row note-tools">
+        <button class="btn small" id="noteSolid" onclick="setNoteMode('solid')">✒️ 진하게 보기</button>
+        <button class="btn small" id="noteTrace" onclick="setNoteMode('trace')">✏️ 흐리게 (따라 쓰기)</button>
+        <button class="btn small gray" onclick="window.print()">🖨️ 인쇄하기</button>
+      </div>
+      <div class="notebook">
+        <div class="nb-head">
+          <span>📒 공책에 적어보기 칸</span>
+          <span class="nb-sub">1. 웹 앱에서 내가 고른 음식 5개를 적어 보도록 합시다.</span>
+        </div>
+        <div class="nb-cols"><div></div><div>단어</div><div>물어보는 문장으로 적어보기</div></div>
+        <div id="noteRows"></div>
+        <div class="nb-head" style="margin-top:18px;"><span>💬 친구에게 묻고 대답하기</span></div>
+        <div id="noteQA"></div>
       </div>
     </div>
   </section>
@@ -657,6 +734,7 @@ function go(id) {
   document.querySelectorAll("section").forEach(s => s.classList.toggle("show", s.id === id));
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.go === id));
   if (id === "talk") renderTalk();
+  if (id === "note") renderNote();
   if (id === "learn") renderLearn();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -772,6 +850,7 @@ function togglePick(i) {
   }
   store.set("picks", picks);
   renderLearn();
+  if (document.getElementById("note").classList.contains("show")) renderNote();
 }
 function clearPicks() { clearTimeout(autoGo); picks = []; store.set("picks", picks); talkIdx = 0; renderLearn(); }
 function startTalk() { clearTimeout(autoGo); talkIdx = 0; go("talk"); setTimeout(speakQuestion, 400); }
@@ -842,7 +921,7 @@ function moveTalk(d) { stopAuto(); talkIdx = (talkIdx + d + picks.length) % pick
    🧑‍🍳 내가 물어볼 차례: 문장을 보고 내가 질문 → 앱이 질문을 들려줌 → 친구(앱)가 랜덤으로 대답
    🙋 내가 대답할 차례: 친구(앱)가 질문 → 내가 Yes, please. / No, thanks. 로 대답 → 앱이 대답 예시를 들려줌 */
 let autoOn = false, autoTimer = null, autoCount = 0, autoRoles = [], autoRun = 0;
-const MY_TIME = 5;   // 내가 말할 시간(초)
+const MY_TIME = 7;   // 내가 말할 시간(초)
 function toggleAuto() { autoOn ? stopAuto() : startAuto(); }
 function startAuto() {
   autoOn = true; autoCount = 0; autoRun++;
@@ -1018,6 +1097,97 @@ function updateStarTotal() {
   const n = picks.reduce((s, p) => s + (stars[p]?.ask ? 1 : 0) + (stars[p]?.ans ? 1 : 0), 0);
   document.getElementById("starTotal").textContent = `${"⭐".repeat(n) || "아직 없어요"} (${n} / ${picks.length * 2})`;
 }
+
+/* ================= 3. 공책에 적어보기 =================
+   영어 공책 4줄: ① 맨 윗줄 ② 가운데 점선 ③ 빨간 기준선(글자가 앉는 줄) ④ 아랫줄
+   글꼴(Edu NSW ACT Foundation, 바른 인쇄체)은 소문자 몸통 : 키 큰 글자 : 꼬리 ≈ 1 : 2 : 1 이라 4줄에 꼭 맞아요. */
+const NOTE = {
+  gap: 24,                 // 줄 사이 간격
+  pad: 8,                  // 위아래 여백
+  font: "EduNote",
+  weight: 500,
+  // 글꼴 크기 = 간격 × 2.4 → 소문자 몸통(0.417) ≈ 1칸, 키 큰 글자(0.772) ≈ 1.85칸, 꼬리(0.356) ≈ 0.85칸
+  size() { return this.gap * 2.4; },
+};
+let noteMode = store.get("noteMode", "solid");
+const measureCtx = document.createElement("canvas").getContext("2d");
+function textWidth(t) {
+  measureCtx.font = `${NOTE.weight} ${NOTE.size()}px ${NOTE.font}`;
+  return measureCtx.measureText(t).width;
+}
+/* 영어 공책 한 줄(SVG). width: 공책 폭(단위), text: 적을 글 */
+function noteLine(text, width, opts = {}) {
+  const g = NOTE.gap, top = NOTE.pad;
+  const y1 = top, y2 = top + g, y3 = top + 2 * g, y4 = top + 3 * g, H = y4 + NOTE.pad;
+  const x = 14, room = width - x * 2;
+  const w = textWidth(text);
+  const fit = w > room ? ` textLength="${room}" lengthAdjust="spacingAndGlyphs"` : "";
+  const trace = noteMode === "trace";
+  const fill = opts.blank ? "#3b2a20" : trace ? "#c9c3bb" : "#222";
+  const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return `<svg viewBox="0 0 ${width} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc}">
+    <line x1="0" x2="${width}" y1="${y1}" y2="${y1}" stroke="#8fb3d9" stroke-width="1.5"/>
+    <line x1="0" x2="${width}" y1="${y2}" y2="${y2}" stroke="#8fb3d9" stroke-width="1.2" stroke-dasharray="6 5"/>
+    <line x1="0" x2="${width}" y1="${y3}" y2="${y3}" stroke="#e8453c" stroke-width="2"/>
+    <line x1="0" x2="${width}" y1="${y4}" y2="${y4}" stroke="#8fb3d9" stroke-width="1.5"/>
+    <text x="${x}" y="${y3}" font-family="${NOTE.font}" font-weight="${NOTE.weight}" font-size="${NOTE.size()}"
+      fill="${fill}"${trace && !opts.blank ? ' stroke="#b5aca1" stroke-width="0.6" stroke-dasharray="3 2"' : ""}${fit}>${esc}</text>
+  </svg>`;
+}
+function setNoteMode(m) { noteMode = m; store.set("noteMode", m); renderNote(); }
+async function renderNote() {
+  const has = picks.length > 0;
+  document.getElementById("noteEmpty").style.display = has ? "none" : "block";
+  document.getElementById("noteBody").style.display = has ? "block" : "none";
+  document.getElementById("noteSolid").classList.toggle("sel", noteMode === "solid");
+  document.getElementById("noteTrace").classList.toggle("sel", noteMode === "trace");
+  if (!has) return;
+  try { await document.fonts.load(`${NOTE.weight} 40px ${NOTE.font}`); } catch {}
+  const rows = document.getElementById("noteRows");
+  rows.innerHTML = "";
+  const L = (text, cls = "", blank = false) =>
+    `<div class="nb-line ${cls}" data-text="${text}"${blank ? ' data-blank="1"' : ""} title="눌러서 듣기"></div>`;
+  for (let k = 0; k < MAX_PICK; k++) {
+    const fi = picks[k];
+    const r = document.createElement("div");
+    r.className = "nb-row";
+    if (fi === undefined) {
+      r.innerHTML = `<div class="nb-label"><div class="thumb">?</div>음식 ${k + 1}</div>${L("")}${L("Do you want some", "sent", true)}`;
+    } else {
+      const f = FOODS[fi], q = `Do you want some ${f.en}?`;
+      r.innerHTML = `<div class="nb-label" title="눌러서 듣기"><div class="thumb"><span>${f.emoji}</span></div>음식 ${k + 1}</div>${L(f.en)}${L(q, "sent")}`;
+      putPhoto(r.querySelector(".thumb"), fi, 250);
+      r.querySelector(".nb-label").onclick = () => speak(f.en);
+    }
+    rows.appendChild(r);
+  }
+  const qa = document.getElementById("noteQA");
+  qa.innerHTML = [
+    ["질문", "Do you want some ________ ?", "🧑‍🍳"],
+    ["대답 ○", "Yes, please.", "🙆"],
+    ["대답 X", "No, thanks.", "🙅"],
+  ].map(([tag, t, em]) => `<div class="nb-qa"><div class="tag">${em}<br>${tag}</div>${L(t)}</div>`).join("");
+  drawNoteLines();
+}
+/* 모든 공책 줄의 글자 크기를 똑같이 맞춰서 그려요.
+   가장 긴 문장(예: strawberries)이 문장 칸에 들어가는 크기를 기준으로 해요. */
+function drawNoteLines() {
+  const lines = [...document.querySelectorAll("#noteBody .nb-line")];
+  const sent = document.querySelector("#noteBody .nb-line.sent");
+  if (!sent || !sent.clientWidth) return;
+  const longest = Math.max(...FOODS.map(f => textWidth(`Do you want some ${f.en}?`))) + 28;
+  const pxPerUnit = Math.min(0.75, sent.clientWidth / longest);
+  lines.forEach(el => {
+    const units = Math.max(100, el.clientWidth / pxPerUnit);
+    el.innerHTML = noteLine(el.dataset.text, units, { blank: !!el.dataset.blank });
+    el.onclick = () => { const t = el.dataset.text.replace(/ _+ \?/, "?"); if (t) speak(t); };
+  });
+}
+let noteResizeT = null;
+window.addEventListener("resize", () => {
+  clearTimeout(noteResizeT);
+  noteResizeT = setTimeout(() => { if (document.getElementById("note").classList.contains("show")) drawNoteLines(); }, 200);
+});
 
 /* ================= 축하 효과 ================= */
 function confetti(n) {
