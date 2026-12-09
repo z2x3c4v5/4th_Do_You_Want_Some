@@ -6,11 +6,11 @@
 - **표현**: `Do you want some ____?` – `Yes, please.` / `No, thanks.`
 - **주소(GitHub Pages)**: https://z2x3c4v5.github.io/4th_Do_You_Want_Some/
 
-## 음식 20가지
+## 음식 23가지
 | 구분 | 단어 |
 |---|---|
 | 📘 교과서 (7) | milk, snack, beef, hamburger, spaghetti, pizza, chicken |
-| ✨ 새 단어 (13) | cake, cookies, ice cream, juice, bread, popcorn, French fries, donuts, kimbap, tteokbokki, grapes, strawberries, chocolate |
+| ✨ 새 단어 (16) | cake, cookies, ice cream, juice, bread, popcorn, French fries, donuts, grapes, strawberries, chocolate, sandwiches, hot dogs, pancakes, watermelon, cheese |
 
 ## 화면 구성
 1. **음식 보고 듣고 고르기**

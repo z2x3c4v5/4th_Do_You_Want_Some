@@ -211,7 +211,7 @@
 
 <header>
   <h1><span class="rainbow en" id="title">Do you want some ___?</span> 🍕</h1>
-  <p>맛있는 음식 20가지를 보고 듣고, 친구에게 영어로 권해 봐요!</p>
+  <p>맛있는 음식 <span class="total"></span>가지를 보고 듣고, 친구에게 영어로 권해 봐요!</p>
 </header>
 
 <nav>
@@ -240,10 +240,10 @@
     <div class="progress">
       <span>🎧 들어 본 음식</span>
       <div class="bar"><div id="learnBar"></div></div>
-      <span id="learnCount">0 / 20</span>
+      <span id="learnCount"></span>
     </div>
     <div class="filter" id="filter">
-      <button data-f="all" class="on">전체 20개</button>
+      <button data-f="all" class="on">전체 <span class="total"></span>개</button>
       <button data-f="book">📘 교과서 단어</button>
       <button data-f="new">✨ 새로운 단어</button>
     </div>
@@ -322,7 +322,7 @@
 </footer>
 
 <script>
-/* ================= 음식 20가지 =================
+/* ================= 음식 23가지 =================
    book: 교과서에서 배운 단어
    wiki: 사진을 가져올 영어 위키백과 문서 (앞에서부터 차례로 시도)
    kowiki: 영어 위키백과에서 못 찾으면 한국어 위키백과 문서
@@ -343,11 +343,14 @@ const FOODS = [
   { en: "popcorn",       ko: "팝콘",       emoji: "🍿", wiki: ["Popcorn"],                            kowiki: "팝콘" },
   { en: "French fries",  ko: "감자튀김",   emoji: "🍟", wiki: ["French_fries"],                       kowiki: "감자튀김" },
   { en: "donuts",        ko: "도넛",       emoji: "🍩", wiki: ["Doughnut"],                           kowiki: "도넛" },
-  { en: "kimbap",        ko: "김밥",       emoji: "🍙", wiki: ["Gimbap"],                             kowiki: "김밥" },
-  { en: "tteokbokki",    ko: "떡볶이",     emoji: "🌶️", wiki: ["Tteok-bokki"],                        kowiki: "떡볶이" },
   { en: "grapes",        ko: "포도",       emoji: "🍇", wiki: ["Grape"],                              kowiki: "포도" },
   { en: "strawberries",  ko: "딸기",       emoji: "🍓", wiki: ["Strawberry"],                         kowiki: "딸기" },
   { en: "chocolate",     ko: "초콜릿",     emoji: "🍫", wiki: ["Chocolate"],                          kowiki: "초콜릿" },
+  { en: "sandwiches",    ko: "샌드위치",   emoji: "🥪", wiki: ["Sandwich"],                           kowiki: "샌드위치" },
+  { en: "hot dogs",      ko: "핫도그",     emoji: "🌭", wiki: ["Hot_dog"],                            kowiki: "핫도그" },
+  { en: "pancakes",      ko: "팬케이크",   emoji: "🥞", wiki: ["Pancake"],                            kowiki: "팬케이크" },
+  { en: "watermelon",    ko: "수박",       emoji: "🍉", wiki: ["Watermelon"],                         kowiki: "수박" },
+  { en: "cheese",        ko: "치즈",       emoji: "🧀", wiki: ["Cheese"],                             kowiki: "치즈" },
 ];
 const MAX_PICK = 5;
 /* 음성 인식에서 받아 줄 다른 표기 */
@@ -359,8 +362,10 @@ const ALIAS = {
   "ice cream": ["ice cream", "icecream", "ice-cream"],
   "French fries": ["french fries", "fries", "french fry"],
   "donuts": ["donut", "donuts", "doughnut", "doughnuts"],
-  "kimbap": ["kimbap", "gimbap", "kim bap", "kimbob", "kimbab", "kim bob"],
-  "tteokbokki": ["tteokbokki", "tteok", "topokki", "tokbokki", "dukbokki", "ddeokbokki", "tteokbokki", "bokki", "boki", "bokie"],
+  "sandwiches": ["sandwich", "sandwiches"],
+  "hot dogs": ["hot dog", "hot dogs", "hotdog", "hotdogs"],
+  "pancakes": ["pancake", "pancakes"],
+  "watermelon": ["watermelon", "water melon", "watermelons"],
   "grapes": ["grape", "grapes"],
   "strawberries": ["strawberry", "strawberries"],
   "spaghetti": ["spaghetti", "spagetti"],
@@ -368,8 +373,8 @@ const ALIAS = {
 
 /* ================= 상태 ================= */
 const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem("dyws_" + k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("dyws_" + k, JSON.stringify(v)); } catch {} },
+  get(k, d) { try { return JSON.parse(localStorage.getItem("dyws2_" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("dyws2_" + k, JSON.stringify(v)); } catch {} },
 };
 let learned = new Set(store.get("learned", []));
 let picks = store.get("picks", []);          // 고른 음식 index 배열
@@ -504,13 +509,10 @@ function pickVoice() {
          || vs.find(v => /^en/i.test(v.lang)) || null;
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-/* 떡볶이·김밥은 영어 음성이 어색해서 읽기 쉬운 철자로 바꿔 읽어요 */
-const SAY_AS = { "tteokbokki": "dock-bow-key", "kimbap": "kim-bob" };
-function sayable(text) { return text.replace(/tteokbokki|kimbap/gi, m => SAY_AS[m.toLowerCase()]); }
 function speak(text, onend) {
   if (!("speechSynthesis" in window)) { toast("이 브라우저는 소리 읽기를 지원하지 않아요"); if (onend) setTimeout(onend, 1500); return; }
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(sayable(text));
+  const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-US"; u.rate = 0.8; u.pitch = 1.1;
   if (enVoice) u.voice = enVoice;
   if (onend) { let done = false; const fin = () => { if (!done) { done = true; onend(); } }; u.onend = fin; u.onerror = fin; }
@@ -584,7 +586,7 @@ function markLearned(i, d) {
   if (learned.has(i)) return;
   learned.add(i); store.set("learned", [...learned]);
   d.classList.add("done"); updateLearnBar();
-  if (learned.size === FOODS.length) celebrate("음식 20가지를 모두 들어 봤어요! 🍽️");
+  if (learned.size === FOODS.length) celebrate(`음식 ${FOODS.length}가지를 모두 들어 봤어요! 🍽️`);
 }
 function updateLearnBar() {
   document.getElementById("learnBar").style.width = (learned.size / FOODS.length * 100) + "%";
@@ -831,6 +833,7 @@ function celebrate(msg) {
 }
 
 /* ================= 시작 ================= */
+document.querySelectorAll(".total").forEach(e => e.textContent = FOODS.length);
 renderLearn();
 </script>
 </body>
