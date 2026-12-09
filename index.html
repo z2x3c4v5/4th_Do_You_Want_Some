@@ -260,6 +260,32 @@
   .tabs-mini button.cur { box-shadow: 0 0 0 4px var(--mustard), 4px 6px 0 4px var(--ink); transform: scale(1.12); }
   .tabs-mini button .star { position: absolute; bottom: -12px; right: -12px; font-size: 16px; white-space: nowrap; z-index: 2; }
 
+  /* 사진 누르면 나오는 말풍선 */
+  .cardtalk { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 4; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+  .ct { font-size: 14px; line-height: 1.25; padding: 5px 8px; border-radius: 12px; border: 2px solid var(--ink); animation: pop .25s ease; text-align: left; }
+  .ct.q { background: #e3f1ff; }
+  .ct.a { background: #fff2cc; text-align: right; }
+  .ct.a.no { background: #ffe1ea; }
+
+  /* 자동 연습 안내판 */
+  .autopanel {
+    display: none; max-width: 680px; margin: 0 auto 16px; padding: 14px 18px; border-radius: 20px;
+    background: var(--board); color: #fff; border: 6px solid var(--wood); position: relative; text-align: center;
+  }
+  .autopanel.show { display: block; animation: pop .3s ease; }
+  .ap-step { position: absolute; left: 12px; top: 8px; font-size: 14px; color: #ffe9a8; }
+  .ap-role { font-size: 26px; margin-top: 6px; }
+  .ap-say { font-size: 18px; margin-top: 6px; line-height: 1.6; color: #d8e8dc; }
+  .ap-say .big { font-size: clamp(22px, 3.6vw, 30px); color: #fff; }
+  .ap-timer { display: none; align-items: center; gap: 10px; margin-top: 10px; }
+  .ap-timer.on { display: flex; }
+  .ap-track { flex: 1; height: 16px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
+  #apBar { height: 100%; width: 100%; background: var(--mustard); border-radius: 999px; }
+  .ap-timer span { font-size: 26px; min-width: 30px; color: var(--mustard); }
+  .ap-timer::before { content: "🗣️ 지금 말해요!"; font-size: 18px; color: #ffe9a8; white-space: nowrap; }
+  .bubble.myturn { animation: glow 1s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 6px var(--mustard); } }
+
   .heard { font-size: 18px; color: var(--soft); min-height: 26px; margin-top: 8px; }
   .stars-total {
     font-size: 21px; text-align: center; margin: 0 auto 14px; width: fit-content; padding: 6px 18px;
@@ -305,7 +331,7 @@
   <!-- 1. 음식 보고 듣고 고르기 -->
   <section id="learn" class="show">
     <div class="guide">
-      👆 <b>음식 사진</b>을 누르면: <span class="en">Pizza. Do you want some pizza?</span> 를 읽어 줘요.<br>
+      👆 <b>음식 사진</b>을 누르면: <span class="en">pizza → Do you want some pizza?</span> → 친구가 <span class="en">Yes, please. 🙆</span> 또는 <span class="en">No, thanks. 🙅</span> 중 하나로 대답해요. (누를 때마다 달라져요!)<br>
       🔊 <b>음식 단어</b>를 누르면: 단어만 읽어 줘요. (<span class="en">pizza</span>)<br>
       🍴 <b>쟁반에 담기</b> 버튼으로 친구에게 권하고 싶은 음식 <b>5가지</b>를 골라요.
       다 고르면 <span class="en"><b>Do you want some ___?</b></span> 말하기로 넘어가요!<br>
@@ -348,6 +374,12 @@
       <div class="tabs-mini" id="talkTabs"></div>
       <div class="stage">
         <div class="bigphoto sayable" id="tPhoto" title="눌러서 듣기"></div>
+        <div class="autopanel" id="autoPanel">
+          <div class="ap-step" id="apStep"></div>
+          <div class="ap-role" id="apRole"></div>
+          <div class="ap-say" id="apSay"></div>
+          <div class="ap-timer" id="apTimer"><div class="ap-track"><div id="apBar"></div></div><span id="apSec"></span></div>
+        </div>
         <div class="talk">
           <div class="bubble q">
             <span class="who">🧑‍🍳</span>
@@ -381,7 +413,7 @@
           <button class="btn purple" id="autoBtn" onclick="toggleAuto()">▶ 자동 연습</button>
           <button class="btn" onclick="moveTalk(1)">다음 음식 ▶</button>
         </div>
-        <div class="mode-note">▶ 자동 연습: 질문을 듣고 → 잠깐 동안 내가 대답해요 → 대답을 들어 봐요. 고른 음식 5개를 차례로 연습해요.</div>
+        <div class="mode-note">▶ 자동 연습: 앱이 음식마다 <b>내가 물어볼 차례 🧑‍🍳</b>인지 <b>내가 대답할 차례 🙋</b>인지 정해 줘요. 화면에 나온 문장을 시간 안에 큰 소리로 말해요!</div>
       </div>
     </div>
   </section>
@@ -591,15 +623,33 @@ function pickVoice() {
          || vs.find(v => /^en/i.test(v.lang)) || null;
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(text, onend) {
+function speak(text, onend, pitch) {
   if (!("speechSynthesis" in window)) { toast("이 브라우저는 소리 읽기를 지원하지 않아요"); if (onend) setTimeout(onend, 1500); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = 0.8; u.pitch = 1.1;
+  u.lang = "en-US"; u.rate = 0.8; u.pitch = pitch || 1.1;
   if (enVoice) u.voice = enVoice;
   if (onend) { let done = false; const fin = () => { if (!done) { done = true; onend(); } }; u.onend = fin; u.onerror = fin; }
   speechSynthesis.speak(u);
 }
+
+/* 여러 문장을 차례로 읽어요. [{ text, pitch, start() }] */
+let seqId = 0;
+function speakSeq(list, done) {
+  const my = ++seqId;
+  const step = k => {
+    if (my !== seqId) return;
+    if (k >= list.length) { if (done) done(); return; }
+    const it = list[k];
+    if (it.start) it.start();
+    speak(it.text, () => setTimeout(() => step(k + 1), 250), it.pitch);
+  };
+  step(0);
+}
+const FRIEND_PITCH = 1.45;   // 친구(대답하는 사람) 목소리는 조금 높게
+const randAnswer = () => Math.random() < 0.5 ? "yes" : "no";
+const ANS_TEXT = { yes: "Yes, please.", no: "No, thanks." };
+const ANS_EMOJI = { yes: "🙆", no: "🙅" };
 
 /* ================= 화면 이동 ================= */
 function go(id) {
@@ -652,10 +702,7 @@ function renderLearn() {
       <div class="check">${on ? picks.indexOf(i) + 1 : "✔"}</div>`;
     const ph = d.querySelector(".photo");
     putPhoto(ph, i, 330);
-    ph.onclick = () => {
-      speak(`${f.en}. Do you want some ${f.en}?`);
-      markLearned(i, d);
-    };
+    ph.onclick = () => { cardTalk(d, f); markLearned(i, d); };
     d.querySelector(".swap").onclick = e => { e.stopPropagation(); nextPhoto(i); };
     d.querySelector(".sayword").addEventListener("click", () => markLearned(i, d));
     d.querySelector(".pickbtn").onclick = () => togglePick(i);
@@ -663,6 +710,18 @@ function renderLearn() {
   });
   updateLearnBar();
   renderTray();
+}
+function cardTalk(d, f) {
+  document.querySelectorAll(".cardtalk").forEach(x => x.remove());
+  const box = document.createElement("div");
+  box.className = "cardtalk";
+  d.querySelector(".photo").appendChild(box);
+  const a = randAnswer();
+  speakSeq([
+    { text: f.en, start: () => box.innerHTML = `<div class="ct q en">${f.en}</div>` },
+    { text: `Do you want some ${f.en}?`, start: () => box.innerHTML = `<div class="ct q en">🧑‍🍳 Do you want some ${f.en}?</div>` },
+    { text: ANS_TEXT[a], pitch: FRIEND_PITCH, start: () => box.innerHTML += `<div class="ct a ${a} en">${ANS_TEXT[a]} ${ANS_EMOJI[a]}</div>` },
+  ], () => setTimeout(() => box.remove(), 2500));
 }
 function markLearned(i, d) {
   if (learned.has(i)) return;
@@ -770,48 +829,115 @@ function updateAnswer() {
   document.getElementById("yesBtn").classList.toggle("sel", answer === "yes");
   document.getElementById("noBtn").classList.toggle("sel", answer === "no");
 }
-function chooseAnswer(a) { answer = a; updateAnswer(); speakAnswer(); }
+function chooseAnswer(a) { stopAuto(); answer = a; updateAnswer(); speakAnswer(); }
 function speakQuestion(onend) { speak(`Do you want some ${cur().en}?`, typeof onend === "function" ? onend : undefined); }
 function speakAnswer(onend) {
   if (!answer) { answer = "yes"; updateAnswer(); }
-  speak(answer === "no" ? "No, thanks." : "Yes, please.", typeof onend === "function" ? onend : undefined);
+  speak(answer === "no" ? "No, thanks." : "Yes, please.", typeof onend === "function" ? onend : undefined, FRIEND_PITCH);
 }
 function moveTalk(d) { stopAuto(); talkIdx = (talkIdx + d + picks.length) % picks.length; renderTalk(); setTimeout(speakQuestion, 300); }
 
-/* --- ▶ 자동 연습: 질문 → (내가 대답할 시간) → 대답 → 다음 음식 --- */
-let autoOn = false, autoTimer = null, autoCount = 0;
+/* --- ▶ 자동 연습 ---
+   음식마다 앱이 역할을 정해요.
+   🧑‍🍳 내가 물어볼 차례: 문장을 보고 내가 질문 → 앱이 질문을 들려줌 → 친구(앱)가 랜덤으로 대답
+   🙋 내가 대답할 차례: 친구(앱)가 질문 → 내가 Yes, please. / No, thanks. 로 대답 → 앱이 대답 예시를 들려줌 */
+let autoOn = false, autoTimer = null, autoCount = 0, autoRoles = [], autoRun = 0;
+const MY_TIME = 5;   // 내가 말할 시간(초)
 function toggleAuto() { autoOn ? stopAuto() : startAuto(); }
 function startAuto() {
-  autoOn = true; autoCount = 0;
+  autoOn = true; autoCount = 0; autoRun++;
+  // 묻기·대답하기가 골고루 나오도록 반반 섞기
+  autoRoles = picks.map((_, k) => k % 2 ? "ask" : "ans");
+  for (let k = autoRoles.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [autoRoles[k], autoRoles[j]] = [autoRoles[j], autoRoles[k]]; }
   document.getElementById("autoBtn").textContent = "⏸ 멈추기";
+  document.getElementById("autoPanel").classList.add("show");
   autoStep();
+  document.getElementById("autoPanel").scrollIntoView({ behavior: "smooth", block: "center" });
 }
-function stopAuto() {
+function stopAuto(keepPanel) {
   if (!autoOn) return;
-  autoOn = false; clearTimeout(autoTimer);
+  autoOn = false; autoRun++; clearTimeout(autoTimer); clearInterval(countTimer); seqId++;
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   document.getElementById("autoBtn").textContent = "▶ 자동 연습";
+  document.querySelectorAll(".bubble").forEach(b => b.classList.remove("myturn"));
+  if (!keepPanel) document.getElementById("autoPanel").classList.remove("show");
+}
+let countTimer = null;
+function countdown(sec, done) {          // 내가 말하는 시간: 막대가 줄어들어요
+  const run = autoRun, bar = document.getElementById("apBar"), t = document.getElementById("apSec");
+  const timer = document.getElementById("apTimer");
+  timer.classList.add("on");
+  let left = sec;
+  t.textContent = left;
+  bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth;
+  bar.style.transition = `width ${sec}s linear`; bar.style.width = "0%";
+  clearInterval(countTimer);
+  countTimer = setInterval(() => {
+    if (run !== autoRun) { clearInterval(countTimer); return; }
+    left--; t.textContent = Math.max(left, 0);
+    if (left <= 0) { clearInterval(countTimer); timer.classList.remove("on"); done(); }
+  }, 1000);
+}
+function setPanel(step, role, sayHtml) {
+  document.getElementById("apStep").textContent = step;
+  document.getElementById("apRole").innerHTML = role;
+  document.getElementById("apSay").innerHTML = sayHtml;
+}
+function turnOn(which) {   // 지금 말할 말풍선 반짝이기
+  document.querySelector(".bubble.q").classList.toggle("myturn", which === "q");
+  document.getElementById("tAnswerBubble").classList.toggle("myturn", which === "a");
 }
 function autoStep() {
   if (!autoOn) return;
+  const run = autoRun;
+  const alive = () => autoOn && run === autoRun;
   renderTalk();
+  const f = cur(), role = autoRoles[autoCount];
+  const stepTxt = `${autoCount + 1} / ${picks.length}`;
   const heard = document.getElementById("heard");
-  heard.textContent = "👂 잘 듣고 따라 말해요!";
-  speakQuestion(() => {
-    if (!autoOn) return;
-    heard.textContent = "🗣️ 이제 내가 대답해요! Yes, please. / No, thanks.";
-    autoTimer = setTimeout(() => {
-      if (!autoOn) return;
-      answer = "yes"; updateAnswer();
-      heard.textContent = "🙆 이렇게 대답할 수 있어요!";
-      speakAnswer(() => {
-        if (!autoOn) return;
-        autoCount++;
-        if (autoCount >= picks.length) { stopAuto(); heard.textContent = "🎉 자동 연습 끝! 이제 🎤 버튼으로 직접 말해 봐요."; return; }
-        autoTimer = setTimeout(() => { talkIdx = (talkIdx + 1) % picks.length; autoStep(); }, 1200);
+  heard.textContent = "";
+  const next = () => {
+    if (!alive()) return;
+    autoCount++;
+    if (autoCount >= picks.length) {
+      stopAuto(true); turnOn(null);
+      setPanel("끝!", "🎉 자동 연습 끝!", "이제 🎤 버튼으로 직접 말하고 별을 모아 봐요.");
+      return;
+    }
+    autoTimer = setTimeout(() => { if (alive()) { talkIdx = (talkIdx + 1) % picks.length; autoStep(); } }, 1500);
+  };
+  const q = `Do you want some ${f.en}?`;
+  if (role === "ask") {
+    const a = randAnswer();
+    setPanel(stepTxt, `🧑‍🍳 <b>내가 물어볼 차례!</b>`, `친구에게 물어봐요:<br><span class="en big">${q}</span>`);
+    turnOn("q");
+    countdown(MY_TIME, () => {
+      if (!alive()) return;
+      setPanel(stepTxt, `👂 <b>잘 말했나요? 들어 봐요</b>`, `<span class="en big">${q}</span>`);
+      speakQuestion(() => {
+        if (!alive()) return;
+        answer = a; updateAnswer(); turnOn("a");
+        setPanel(stepTxt, `🙋 <b>친구의 대답</b>`, `<span class="en big">${ANS_TEXT[a]} ${ANS_EMOJI[a]}</span>`);
+        speak(ANS_TEXT[a], () => { turnOn(null); next(); }, FRIEND_PITCH);
       });
-    }, 3000);
-  });
+    });
+  } else {
+    setPanel(stepTxt, `🙋 <b>내가 대답할 차례!</b>`, `👂 친구가 물어봐요...`);
+    turnOn("q");
+    speakQuestion(() => {
+      if (!alive()) return;
+      turnOn("a");
+      setPanel(stepTxt, `🙋 <b>내가 대답할 차례!</b>`,
+        `둘 중 하나로 대답해요:<br><span class="en big">🙆 Yes, please.</span> &nbsp;또는&nbsp; <span class="en big">🙅 No, thanks.</span>`);
+      countdown(MY_TIME, () => {
+        if (!alive()) return;
+        const a = randAnswer();
+        answer = a; updateAnswer();
+        setPanel(stepTxt, `👂 <b>이렇게 대답할 수도 있어요</b>`, `<span class="en big">${ANS_TEXT[a]} ${ANS_EMOJI[a]}</span>`);
+        speak(ANS_TEXT[a], () => { turnOn(null); next(); }, FRIEND_PITCH);
+      });
+    }, 1.1);
+  }
 }
 
 /* --- 말하기 (음성 인식) --- */
